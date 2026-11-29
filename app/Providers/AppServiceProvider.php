@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\Banner::class,
             \App\Models\BannerItem::class,
             \App\Models\Language::class,
+            \App\Models\StaticPage::class,
             \App\Models\PaymentMethod::class,
             \App\Models\Discount::class,
             \App\Models\Offer::class,
