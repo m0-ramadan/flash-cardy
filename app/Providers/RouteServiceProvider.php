@@ -25,7 +25,9 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            // A single storefront page fires ~10-40 API calls (category pages request
+            // one count per sub-category), so 60/min caused 429s and empty pages.
+            return Limit::perMinute((int) env('API_RATE_LIMIT', 300))->by($request->user()?->id ?: $request->ip());
         });
 
         RateLimiter::for('user-login', function (Request $request) {
