@@ -2491,7 +2491,81 @@ class ProductController extends Controller
      * - لو external_id موجود: يحدث السعر والكمية وبعض البيانات
      * - لو غير موجود: ينشئ منتج جديد
      */
-    private function mapLike4AppProduct(array $item): array
+    private function getLike4AppProfitMargin(): float
+    {
+        $val = \App\Models\Setting::where('key', 'like4app_profit_margin')->value('value');
+        if ($val !== null && $val !== '' && is_numeric($val)) {
+            return max(0.0, (float) $val);
+        }
+
+        return max(0.0, (float) config('services.like4app.profit_margin', 0));
+    }
+
+    private function saveLike4AppProfitMarginValue($margin): float
+    {
+        $clean = max(0.0, min(500.0, round((float) $margin, 2)));
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'like4app_profit_margin'],
+            ['value' => (string) $clean]
+        );
+        \Illuminate\Support\Facades\Cache::forget('settings.like4app_profit_margin');
+
+        return $clean;
+    }
+
+    private function backupProductsTable(): ?string
+    {
+        try {
+            $dir = storage_path('app/backups');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+
+            $filename = 'products_backup_' . now()->format('Ymd_His') . '.json';
+            $fullPath = $dir . DIRECTORY_SEPARATOR . $filename;
+
+            $rows = DB::table('products')->get();
+            file_put_contents($fullPath, json_encode($rows, JSON_UNESCAPED_UNICODE));
+
+            // Keep only latest 10 backups
+            $files = glob($dir . DIRECTORY_SEPARATOR . 'products_backup_*.json') ?: [];
+            rsort($files);
+            foreach (array_slice($files, 10) as $oldFile) {
+                @unlink($oldFile);
+            }
+
+            Log::info('Products table backup created before LikeCard sync', [
+                'file' => $filename,
+                'count' => $rows->count(),
+            ]);
+
+            return $filename;
+        } catch (\Throwable $e) {
+            Log::warning('Failed to create products backup before sync: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    private function resolveSafeSyncSku(string $sku, ?int $ignoreProductId = null): string
+    {
+        $query = Product::withTrashed()->where('sku', $sku);
+        if ($ignoreProductId) {
+            $query->where('id', '!=', $ignoreProductId);
+        }
+        if (!$query->exists()) {
+            return $sku;
+        }
+
+        $candidate = $sku . '-LC';
+        $suffix = 1;
+        while (Product::withTrashed()->where('sku', $candidate)->when($ignoreProductId, fn ($q) => $q->where('id', '!=', $ignoreProductId))->exists()) {
+            $candidate = $sku . '-LC' . (++$suffix);
+        }
+
+        return $candidate;
+    }
+
+    private function mapLike4AppProduct(array $item, ?float $marginPercent = null): array
     {
         $externalId = isset($item['productId']) ? (int) $item['productId'] : null;
 
@@ -2502,9 +2576,14 @@ class ProductController extends Controller
         $rawName = trim($item['productName'] ?? 'منتج بدون اسم');
         $name = mb_substr($rawName, 0, 60);
 
-        $price = isset($item['sellPrice']) ? (float) $item['sellPrice'] : 0;
+        $costPrice = isset($item['sellPrice']) ? (float) $item['sellPrice'] : 0.0;
+        $margin = $marginPercent !== null ? max(0.0, $marginPercent) : $this->getLike4AppProfitMargin();
+        $price = $margin > 0
+            ? round($costPrice * (1 + ($margin / 100)), 2)
+            : $costPrice;
         $currency = trim($item['productCurrency'] ?? 'EGP');
-        $priceText = $price . ' ' . $currency;
+        $formattedPrice = rtrim(rtrim(number_format($price, 2, '.', ''), '0'), '.');
+        $priceText = $formattedPrice . ' ' . $currency;
 
         $available = (bool) ($item['available'] ?? false);
         $stock = $available ? 100 : 0;
@@ -2518,6 +2597,7 @@ class ProductController extends Controller
             'sku' => 'PROD-' . $externalId,
             'name' => $name,
             'description' => $rawName,
+            'cost_price' => $costPrice,
             'price' => $price,
             'price_text' => $priceText,
             'currency' => $currency,
@@ -2527,6 +2607,12 @@ class ProductController extends Controller
     }
     public function syncFromLd(Request $request, \App\Services\Like4AppService $like4AppService)
     {
+        if ($request->filled('profit_margin') && is_numeric($request->input('profit_margin'))) {
+            $this->saveLike4AppProfitMarginValue($request->input('profit_margin'));
+        }
+        $marginPercent = $this->getLike4AppProfitMargin();
+        $backupFile = $this->backupProductsTable();
+
         DB::beginTransaction();
 
         try {
@@ -2539,6 +2625,7 @@ class ProductController extends Controller
             $unchangedCount = 0;
             $failedCount = 0;
             $failedProducts = [];
+            $seenExternalIds = [];
 
             while (true) {
                 $response = $like4AppService->getProductsDirect($page);
@@ -2561,9 +2648,10 @@ class ProductController extends Controller
 
                 foreach ($products as $item) {
                     try {
-                        $mapped = $this->mapLike4AppProduct($item);
+                        $mapped = $this->mapLike4AppProduct($item, $marginPercent);
 
                         $externalId = (string) $mapped['external_id'];
+                        $seenExternalIds[] = $externalId;
                         $name = $mapped['name'];
                         $description = $mapped['description'];
                         $price = (float) $mapped['price'];
@@ -2626,7 +2714,8 @@ class ProductController extends Controller
                                 ? $product->name
                                 : (json_decode($product->getRawOriginal('name') ?: '{}', true) ?: []);
 
-                            if (($nameData['ar'] ?? '') !== $name) {
+                            // Keep names edited in the dashboard (Arabic names are used by search); only fill when empty
+                            if (empty($nameData['ar'])) {
                                 $nameData['ar'] = $name;
 
                                 foreach ($languages as $language) {
@@ -2649,7 +2738,8 @@ class ProductController extends Controller
                                 ? $product->description
                                 : (json_decode($product->getRawOriginal('description') ?: '{}', true) ?: []);
 
-                            if (($descriptionData['ar'] ?? '') !== $description) {
+                            // Keep descriptions edited in the dashboard; only fill when empty
+                            if (empty($descriptionData['ar'])) {
                                 $descriptionData['ar'] = $description;
 
                                 foreach ($languages as $language) {
@@ -2678,12 +2768,8 @@ class ProductController extends Controller
                                 foreach ($languages as $language) {
                                     if ($language->code === 'ar') continue;
 
-                                    if (empty($priceTextData[$language->code])) {
-                                        $translated = $this->translateText($priceTextAr, $language->code);
-                                        if (!empty($translated)) {
-                                            $priceTextData[$language->code] = $translated;
-                                        }
-                                    }
+                                    // price text is just the number + currency: keep every language in step with the new price
+                                    $priceTextData[$language->code] = $priceTextAr;
                                 }
 
                                 $product->price_text = $priceTextData;
@@ -2708,7 +2794,7 @@ class ProductController extends Controller
 
                                 $nameData[$language->code] = $this->translateText($name, $language->code);
                                 $descriptionData[$language->code] = $this->translateText($description, $language->code);
-                                $priceTextData[$language->code] = $this->translateText($priceTextAr, $language->code);
+                                $priceTextData[$language->code] = $priceTextAr;
                             }
 
                             $imagePath = null;
@@ -2718,15 +2804,18 @@ class ProductController extends Controller
 
                             $product = new Product();
                             $product->external_id = $externalId;
-                            $product->sku = $sku;
+                            $product->sku = $this->resolveSafeSyncSku($sku);
                             $product->category_id = $defaultCategoryId;
                             $product->name = $nameData;
                             $product->description = $descriptionData;
                             $product->price = $price;
                             $product->price_text = $priceTextData;
                             $product->stock = $stock;
-                            $product->status_id = 1;
+                            // New products from LikeCard sync start disabled until reviewed & activated
+                            $product->status_id = 2;
                             $product->type = 'product';
+                            $product->fulfillment_source = 'like4app';
+                            $product->fulfillment_mode = 'automatic';
                             $product->has_discount = 0;
                             $product->includes_tax = 0;
                             $product->includes_shipping = 0;
@@ -2760,11 +2849,25 @@ class ProductController extends Controller
                 $page++;
             }
 
+            // Deactivate LikeCard products not returned by LikeCard in this full sync
+            $deactivatedCount = 0;
+            $uniqueSeen = array_values(array_unique($seenExternalIds));
+            if (!empty($uniqueSeen)) {
+                $deactivatedCount = Product::whereNotNull('external_id')
+                    ->where('external_id', '!=', '')
+                    ->where('status_id', 1)
+                    ->whereNotIn('external_id', $uniqueSeen)
+                    ->update(['status_id' => 2]);
+            }
+
             DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'تمت مزامنة منتجات Like4App بنجاح',
+                'backup_file' => $backupFile,
+                'profit_margin' => $marginPercent,
+                'deactivated_count' => $deactivatedCount,
                 'pages_processed' => $page - 1,
                 'new_count' => $newCount,
                 'updated_count' => $updatedCount,
@@ -2913,7 +3016,8 @@ class ProductController extends Controller
                 ? $product->name
                 : (json_decode($product->getRawOriginal('name') ?: '{}', true) ?: []);
 
-            if (($nameData['ar'] ?? '') !== $name) {
+            // Keep names edited in the dashboard (Arabic names are used by search); only fill when empty
+                            if (empty($nameData['ar'])) {
                 $nameData['ar'] = $name;
 
                 foreach ($languages as $language) {
@@ -2937,7 +3041,8 @@ class ProductController extends Controller
                 ? $product->description
                 : (json_decode($product->getRawOriginal('description') ?: '{}', true) ?: []);
 
-            if (($descriptionData['ar'] ?? '') !== $description) {
+            // Keep descriptions edited in the dashboard; only fill when empty
+                            if (empty($descriptionData['ar'])) {
                 $descriptionData['ar'] = $description;
 
                 foreach ($languages as $language) {
@@ -2969,12 +3074,8 @@ class ProductController extends Controller
                         continue;
                     }
 
-                    if (empty($priceTextData[$language->code])) {
-                        $translated = $this->translateText($priceTextAr, $language->code);
-                        if (!empty($translated)) {
-                            $priceTextData[$language->code] = $translated;
-                        }
-                    }
+                    // price text is just the number + currency: keep every language in step with the new price
+                                    $priceTextData[$language->code] = $priceTextAr;
                 }
 
                 $product->price_text = $priceTextData;
@@ -3013,12 +3114,26 @@ class ProductController extends Controller
     }
     public function syncFromLdBatch(Request $request, \App\Services\Like4AppService $like4AppService)
     {
+        $page = (int) $request->input('page', 1);
+        $syncRunId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->input('sync_run_id', '')) ?: 'default';
+        $seenCacheKey = 'like4app_sync_seen:' . $syncRunId;
+        $backupFile = null;
+
+        if ($page === 1) {
+            if ($request->filled('profit_margin') && is_numeric($request->input('profit_margin'))) {
+                $this->saveLike4AppProfitMarginValue($request->input('profit_margin'));
+            }
+            $backupFile = $this->backupProductsTable();
+            \Illuminate\Support\Facades\Cache::put($seenCacheKey, [], now()->addHours(2));
+        }
+
+        $marginPercent = $this->getLike4AppProfitMargin();
+
         DB::beginTransaction();
 
         try {
             $languages = Language::where('is_active', true)->get();
             $defaultCategoryId = $request->input('default_category_id', 1);
-            $page = (int) $request->input('page', 1);
 
             $response = $like4AppService->getProductsDirect($page);
 
@@ -3030,6 +3145,19 @@ class ProductController extends Controller
             $products = $response['data'] ?? [];
 
             if ($responseFlag === 0 || !is_array($products) || empty($products)) {
+                // End of full sync: deactivate active LikeCard products not returned by LikeCard
+                $deactivatedCount = 0;
+                $seenExternalIds = \Illuminate\Support\Facades\Cache::get($seenCacheKey, []);
+                if (is_array($seenExternalIds) && !empty($seenExternalIds)) {
+                    $uniqueSeen = array_values(array_unique($seenExternalIds));
+                    $deactivatedCount = Product::whereNotNull('external_id')
+                        ->where('external_id', '!=', '')
+                        ->where('status_id', 1)
+                        ->whereNotIn('external_id', $uniqueSeen)
+                        ->update(['status_id' => 2]);
+                }
+                \Illuminate\Support\Facades\Cache::forget($seenCacheKey);
+
                 DB::commit();
 
                 return response()->json([
@@ -3040,6 +3168,8 @@ class ProductController extends Controller
                     'updated_count' => 0,
                     'unchanged_count' => 0,
                     'failed_count' => 0,
+                    'deactivated_count' => $deactivatedCount,
+                    'profit_margin' => $marginPercent,
                     'failed_products' => [],
                 ]);
             }
@@ -3049,12 +3179,14 @@ class ProductController extends Controller
             $unchangedCount = 0;
             $failedCount = 0;
             $failedProducts = [];
+            $pageExternalIds = [];
 
             foreach ($products as $item) {
                 try {
-                    $mapped = $this->mapLike4AppProduct($item);
+                    $mapped = $this->mapLike4AppProduct($item, $marginPercent);
 
                     $externalId = (string) $mapped['external_id'];
+                    $pageExternalIds[] = $externalId;
                     $name = $mapped['name'];
                     $description = $mapped['description'];
                     $price = (float) $mapped['price'];
@@ -3085,8 +3217,11 @@ class ProductController extends Controller
                         }
 
                         if (!empty($sku) && $product->sku !== $sku) {
-                            $product->sku = $sku;
-                            $changed = true;
+                            $safeSku = $this->resolveSafeSyncSku($sku, $product->id);
+                            if ($product->sku !== $safeSku) {
+                                $product->sku = $safeSku;
+                                $changed = true;
+                            }
                         }
 
                         // خزن رابط الصورة مؤقتًا فقط في image_path لو كان فارغًا
@@ -3100,7 +3235,8 @@ class ProductController extends Controller
                             ? $product->name
                             : (json_decode($product->getRawOriginal('name') ?: '{}', true) ?: []);
 
-                        if (($nameData['ar'] ?? '') !== $name) {
+                        // Keep names edited in the dashboard (Arabic names are used by search); only fill when empty
+                            if (empty($nameData['ar'])) {
                             $nameData['ar'] = $name;
 
                             foreach ($languages as $language) {
@@ -3124,7 +3260,8 @@ class ProductController extends Controller
                             ? $product->description
                             : (json_decode($product->getRawOriginal('description') ?: '{}', true) ?: []);
 
-                        if (($descriptionData['ar'] ?? '') !== $description) {
+                        // Keep descriptions edited in the dashboard; only fill when empty
+                            if (empty($descriptionData['ar'])) {
                             $descriptionData['ar'] = $description;
 
                             foreach ($languages as $language) {
@@ -3156,12 +3293,8 @@ class ProductController extends Controller
                                     continue;
                                 }
 
-                                if (empty($priceTextData[$language->code])) {
-                                    $translated = $this->translateText($priceTextAr, $language->code);
-                                    if (!empty($translated)) {
-                                        $priceTextData[$language->code] = $translated;
-                                    }
-                                }
+                                // price text is just the number + currency: keep every language in step with the new price
+                                    $priceTextData[$language->code] = $priceTextAr;
                             }
 
                             $product->price_text = $priceTextData;
@@ -3186,20 +3319,23 @@ class ProductController extends Controller
 
                             $nameData[$language->code] = $this->translateText($name, $language->code);
                             $descriptionData[$language->code] = $this->translateText($description, $language->code);
-                            $priceTextData[$language->code] = $this->translateText($priceTextAr, $language->code);
+                            $priceTextData[$language->code] = $priceTextAr;
                         }
 
                         $product = new Product();
                         $product->external_id = $externalId;
-                        $product->sku = $sku;
+                        $product->sku = $this->resolveSafeSyncSku($sku);
                         $product->category_id = $defaultCategoryId;
                         $product->name = $nameData;
                         $product->description = $descriptionData;
                         $product->price = $price;
                         $product->price_text = $priceTextData;
                         $product->stock = $stock;
-                        $product->status_id = 1;
+                        // New products from LikeCard sync start disabled until reviewed & activated
+                        $product->status_id = 2;
                         $product->type = 'product';
+                        $product->fulfillment_source = 'like4app';
+                        $product->fulfillment_mode = 'automatic';
                         $product->has_discount = 0;
                         $product->includes_tax = 0;
                         $product->includes_shipping = 0;
@@ -3223,6 +3359,19 @@ class ProductController extends Controller
                 }
             }
 
+            // Record seen external_ids in cache for this sync run
+            if (!empty($pageExternalIds)) {
+                $existingSeen = \Illuminate\Support\Facades\Cache::get($seenCacheKey, []);
+                if (!is_array($existingSeen)) {
+                    $existingSeen = [];
+                }
+                \Illuminate\Support\Facades\Cache::put(
+                    $seenCacheKey,
+                    array_values(array_unique(array_merge($existingSeen, $pageExternalIds))),
+                    now()->addHours(2)
+                );
+            }
+
             DB::commit();
 
             return response()->json([
@@ -3233,6 +3382,8 @@ class ProductController extends Controller
                 'updated_count' => $updatedCount,
                 'unchanged_count' => $unchangedCount,
                 'failed_count' => $failedCount,
+                'backup_file' => $backupFile,
+                'profit_margin' => $marginPercent,
                 'failed_products' => $failedProducts,
             ]);
         } catch (\Throwable $e) {

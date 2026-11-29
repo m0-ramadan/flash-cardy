@@ -31,5 +31,39 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Pagination\Paginator::useBootstrapFive();
+
+        // Any change to catalogue/settings data invalidates the public API
+        // response cache (App\Http\Middleware\CacheApiResponse).
+        $bump = static function (): void {
+            try {
+                if (!\Illuminate\Support\Facades\Cache::has('api_cache_version')) {
+                    \Illuminate\Support\Facades\Cache::forever('api_cache_version', 1);
+                }
+                \Illuminate\Support\Facades\Cache::increment('api_cache_version');
+            } catch (\Throwable $e) {
+                // never block a save because of the cache
+            }
+        };
+
+        foreach ([
+            \App\Models\Product::class,
+            \App\Models\ProductSerial::class,
+            \App\Models\Category::class,
+            \App\Models\Setting::class,
+            \App\Models\SocialMedia::class,
+            \App\Models\Ads::class,
+            \App\Models\Banner::class,
+            \App\Models\BannerItem::class,
+            \App\Models\Language::class,
+            \App\Models\PaymentMethod::class,
+            \App\Models\Discount::class,
+            \App\Models\Offer::class,
+            \App\Models\SliderSetting::class,
+        ] as $model) {
+            if (class_exists($model)) {
+                $model::saved($bump);
+                $model::deleted($bump);
+            }
+        }
     }
 }

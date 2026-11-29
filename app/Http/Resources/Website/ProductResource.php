@@ -132,6 +132,15 @@ class ProductResource extends JsonResource
     }
     protected function resolvedPriceText(string $locale): ?string
     {
+        // Always derive the displayed price from the live `price` column, so every
+        // language shows the same, current price (stored per-language price_text
+        // copies went stale whenever the price changed).
+        if (is_numeric($this->price) && (float) $this->price > 0) {
+            $amount = rtrim(rtrim(number_format((float) $this->price, 2, '.', ''), '0'), '.');
+            $currency = trim((string) ($this->sign_currency ?: 'EGP'));
+            return $amount . ' ' . $currency;
+        }
+
         // 1) لو null → fallback من price
         if (is_null($this->price_text) || $this->price_text === '') {
             return $this->price ? ($this->price . ' EGP') : null;

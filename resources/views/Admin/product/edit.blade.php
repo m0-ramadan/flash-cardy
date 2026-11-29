@@ -25,7 +25,12 @@
         </div>
     </div>
 
-    @if ($errors->any())
+    @php
+        $useOld = (string) old('_edit_product_id') === (string) $product->id;
+        $oldVal = static fn (string $key, $default = null) => $useOld ? old($key, $default) : $default;
+    @endphp
+
+    @if ($errors->any() && (!old('_edit_product_id') || $useOld))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <h6 class="alert-heading mb-1"><i class="ti ti-alert-circle me-1"></i> يرجى مراجعة الأخطاء التالية:</h6>
             <ul class="mb-0 ps-3">
@@ -39,16 +44,17 @@
 
     <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
+        <input type="hidden" name="_edit_product_id" value="{{ $product->id }}">
         {{-- ProductController update is POST on /admin/products/update/{id} as per routes --}}
 
         @php
-            $nameAr = old('name.ar', is_array($product->name) ? ($product->name['ar'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('name', 'ar') : ''));
-            $nameEn = old('name.en', is_array($product->name) ? ($product->name['en'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('name', 'en') : ''));
-            $descAr = old('description.ar', is_array($product->description) ? ($product->description['ar'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('description', 'ar') : ''));
-            $descEn = old('description.en', is_array($product->description) ? ($product->description['en'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('description', 'en') : ''));
-            $hasDiscount = old('has_discount', $product->has_discount || ($product->discount && $product->discount->is_active));
-            $discountType = old('discount_type', $product->discount?->discount_type ?? 'percentage');
-            $discountValue = old('discount_value', $product->discount?->discount_value ?? 0);
+            $nameAr = $oldVal('name.ar', is_array($product->name) ? ($product->name['ar'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('name', 'ar') : ''));
+            $nameEn = $oldVal('name.en', is_array($product->name) ? ($product->name['en'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('name', 'en') : ''));
+            $descAr = $oldVal('description.ar', is_array($product->description) ? ($product->description['ar'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('description', 'ar') : ''));
+            $descEn = $oldVal('description.en', is_array($product->description) ? ($product->description['en'] ?? '') : (method_exists($product, 'getTranslation') ? $product->getTranslation('description', 'en') : ''));
+            $hasDiscount = $oldVal('has_discount', $product->has_discount || ($product->discount && $product->discount->is_active));
+            $discountType = $oldVal('discount_type', $product->discount?->discount_type ?? 'percentage');
+            $discountValue = $oldVal('discount_value', $product->discount?->discount_value ?? 0);
         @endphp
 
         <div class="row">
@@ -113,7 +119,7 @@
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="price">السعر الأساسي <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <input type="number" step="0.01" min="0" class="form-control @error('price') is-invalid @enderror" id="price" name="price" value="{{ old('price', $product->price) }}" required>
+                                    <input type="number" step="0.01" min="0" class="form-control @error('price') is-invalid @enderror" id="price" name="price" value="{{ $oldVal('price', $product->price) }}" required>
                                     <span class="input-group-text">{{ config('commerce.base_currency', 'ر.س') }}</span>
                                 </div>
                                 @error('price')
@@ -123,7 +129,7 @@
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="sku">رمز المنتج (SKU)</label>
                                 <div class="input-group">
-                                    <input type="text" class="form-control @error('sku') is-invalid @enderror" id="sku" name="sku" value="{{ old('sku', $product->sku) }}" placeholder="مثال: SKU-123456">
+                                    <input type="text" class="form-control @error('sku') is-invalid @enderror" id="sku" name="sku" value="{{ $oldVal('sku', $product->sku) }}" placeholder="مثال: SKU-123456">
                                     <button class="btn btn-outline-secondary" type="button" onclick="generateSku()" title="توليد رمز تلقائي">
                                         <i class="ti ti-refresh me-1"></i> توليد
                                     </button>
@@ -158,7 +164,7 @@
                 </div>
 
                 <!-- التسليم الرقمي والأكواد -->
-                @include('Admin.product._fulfillment_fields', ['product' => $product])
+                @include('Admin.product._fulfillment_fields', ['product' => $product, 'useOld' => $useOld])
             </div>
 
             <!-- العمود الجانبي: القسم، المخزون، والصور -->
@@ -172,7 +178,7 @@
                             <label class="form-label" for="category_id">القسم <span class="text-danger">*</span></label>
                             <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id" required>
                                 @foreach ($categories as $cat)
-                                    <option value="{{ $cat->id }}" @selected(old('category_id', $product->category_id) == $cat->id)>
+                                    <option value="{{ $cat->id }}" @selected($oldVal('category_id', $product->category_id) == $cat->id)>
                                         {{ is_array($cat->name) ? ($cat->name['ar'] ?? reset($cat->name)) : $cat->name }}
                                     </option>
                                 @endforeach
@@ -184,14 +190,14 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="stock">الكمية بالمخزون <span class="text-danger">*</span></label>
-                            <input type="number" min="0" class="form-control @error('stock') is-invalid @enderror" id="stock" name="stock" value="{{ old('stock', $product->stock) }}" required>
+                            <input type="number" min="0" class="form-control @error('stock') is-invalid @enderror" id="stock" name="stock" value="{{ $oldVal('stock', $product->stock) }}" required>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label" for="status_id">حالة المنتج</label>
                             <select class="form-select" id="status_id" name="status_id" required>
-                                <option value="1" @selected(old('status_id', $product->status_id) == 1)>نشط (متاح للشراء)</option>
-                                <option value="2" @selected(old('status_id', $product->status_id) == 2)>معطل (مخفي)</option>
+                                <option value="1" @selected($oldVal('status_id', $product->status_id) == 1)>نشط (متاح للشراء)</option>
+                                <option value="2" @selected($oldVal('status_id', $product->status_id) == 2)>معطل (مخفي)</option>
                             </select>
                         </div>
                     </div>

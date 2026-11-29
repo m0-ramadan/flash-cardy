@@ -404,12 +404,46 @@ window.exportProducts = function() {
 };
 
 window.syncFromLd = async function() {
+    const currentMargin = {{ (float) (\App\Models\Setting::where('key', 'like4app_profit_margin')->value('value') ?? config('services.like4app.profit_margin', 0)) }};
+
+    const marginPrompt = await Swal.fire({
+        title: 'إعدادات مزامنة LikeCard',
+        html: `
+            <div class="text-end" dir="rtl">
+                <label class="form-label fw-semibold mb-1" for="swal-profit-margin">نسبة المكسب فوق سعر التكلفة (%)</label>
+                <input id="swal-profit-margin" type="number" step="0.5" min="0" max="500" class="form-control mb-2" value="${currentMargin}">
+                <small class="text-muted d-block">• يتم أخذ نسخة احتياطية تلقائية لجدول المنتجات قبل بدء المزامنة.</small>
+                <small class="text-muted d-block">• المنتجات الجديدة تُضاف <b>معطّلة</b> للمراجعة أولاً.</small>
+                <small class="text-muted d-block">• المنتجات التي لم تعد متاحة في LikeCard تتعطّل تلقائياً.</small>
+                <small class="text-muted d-block">• الأسماء والأوصاف المعدلة من الداشبورد تبقى محفوظة.</small>
+            </div>
+        `,
+        icon: 'info',
+        showCancelButton: true,
+        confirmButtonText: 'ابدأ المزامنة الآن',
+        cancelButtonText: 'إلغاء',
+        preConfirm: () => {
+            const val = parseFloat(document.getElementById('swal-profit-margin').value);
+            if (isNaN(val) || val < 0 || val > 500) {
+                Swal.showValidationMessage('يرجى إدخال نسبة مكسب صحيحة بين 0 و 500');
+                return false;
+            }
+            return val;
+        }
+    });
+
+    if (!marginPrompt.isConfirmed) return;
+
+    const profitMargin = marginPrompt.value;
+    const syncRunId = 'sync_' + Date.now();
     let nextPage = 1;
     let finished = false;
     let totalNew = 0;
     let totalUpdated = 0;
     let totalUnchanged = 0;
     let totalFailed = 0;
+    let totalDeactivated = 0;
+    let backupFile = null;
 
     Swal.fire({
         title: 'جاري مزامنة المنتجات من LikeCard...',
@@ -425,7 +459,11 @@ window.syncFromLd = async function() {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json'
                         },
-                        body: JSON.stringify({ page: nextPage })
+                        body: JSON.stringify({
+                            page: nextPage,
+                            sync_run_id: syncRunId,
+                            profit_margin: profitMargin
+                        })
                     });
 
                     const data = await response.json();
@@ -433,18 +471,22 @@ window.syncFromLd = async function() {
                         throw new Error(data.message || 'حدث خطأ أثناء مزامنة المنتجات');
                     }
 
+                    if (data.backup_file) backupFile = data.backup_file;
                     totalNew += data.new_count ?? 0;
                     totalUpdated += data.updated_count ?? 0;
                     totalUnchanged += data.unchanged_count ?? 0;
                     totalFailed += data.failed_count ?? 0;
+                    totalDeactivated += data.deactivated_count ?? 0;
                     finished = !!data.finished;
                     nextPage = data.next_page ?? (nextPage + 1);
 
                     Swal.update({
                         html: `
                             <div class="text-end" dir="rtl">
+                                <p class="mb-1">نسبة المكسب المطبقة: <strong>${profitMargin}%</strong></p>
+                                ${backupFile ? `<p class="mb-1 text-info small">نسخة احتياطية: <code>${backupFile}</code></p>` : ''}
                                 <p class="mb-1">الصفحة الحالية: <strong>${nextPage - 1}</strong></p>
-                                <p class="mb-1 text-success">منتجات جديدة: <strong>${totalNew}</strong></p>
+                                <p class="mb-1 text-success">منتجات جديدة (معطلة للمراجعة): <strong>${totalNew}</strong></p>
                                 <p class="mb-1 text-primary">منتجات محدثة: <strong>${totalUpdated}</strong></p>
                                 <p class="mb-1 text-muted">لم تتغير: <strong>${totalUnchanged}</strong></p>
                                 <p class="mb-0 text-danger">فشل: <strong>${totalFailed}</strong></p>
@@ -456,7 +498,14 @@ window.syncFromLd = async function() {
                 Swal.fire({
                     icon: 'success',
                     title: 'تمت مزامنة المنتجات بنجاح',
-                    html: `تمت إضافة <b>${totalNew}</b> منتج وتحديث <b>${totalUpdated}</b> منتج. يمكنك الآن تشغيل مزامنة الصور.`
+                    html: `
+                        <div class="text-end" dir="rtl">
+                            <p class="mb-1">تمت إضافة <b>${totalNew}</b> منتج جديد (معطل للمراجعة).</p>
+                            <p class="mb-1">تم تحديث <b>${totalUpdated}</b> منتج بنسبة مكسب <b>${profitMargin}%</b>.</p>
+                            <p class="mb-1">تم تعطيل <b>${totalDeactivated}</b> منتج غير متوفر في LikeCard.</p>
+                            ${backupFile ? `<p class="mb-0 small text-muted">النسخة الاحتياطية: <code>${backupFile}</code></p>` : ''}
+                        </div>
+                    `
                 }).then(() => location.reload());
             } catch (error) {
                 Swal.fire({ icon: 'error', title: 'خطأ في المزامنة', text: error.message });

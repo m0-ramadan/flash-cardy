@@ -17,6 +17,9 @@ return [
 
     'default' => env('CACHE_DRIVER', 'file'),
 
+    // Public API response cache (seconds), see App\Http\Middleware\CacheApiResponse
+    'api_ttl' => (int) env('API_CACHE_TTL', 300),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

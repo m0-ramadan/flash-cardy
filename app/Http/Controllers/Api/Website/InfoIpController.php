@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Website;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
@@ -14,7 +15,14 @@ class InfoIpController extends Controller
     {
         $ip = $request->ip();
 
-        $client = new Client();
+        // Same visitor IP -> same answer: cache it for a day instead of calling
+        // two external APIs on every page load (was ~1-1.5 s per request).
+        $cacheKey = 'ip_country:' . md5((string) $ip);
+        if ($cached = Cache::get($cacheKey)) {
+            return response()->json($cached, 200);
+        }
+
+        $client = new Client(['timeout' => 4]);
 
         try {
 
@@ -38,7 +46,7 @@ class InfoIpController extends Controller
                         'q' => $countryName,
                     ],
                     'headers' => [
-                        'Authorization' => 'Bearer rc_live_e7b7c3f11c3d4240b10e160c3af95ca3',
+                        'Authorization' => 'Bearer ' . config('services.restcountries.key'),
                         'Accept' => 'application/json',
                     ],
                 ]
@@ -68,6 +76,8 @@ class InfoIpController extends Controller
                     'symbol' => $currencySymbol,
                 ],
             ];
+
+            Cache::put($cacheKey, $response, now()->addDay());
 
             return response()->json($response, 200);
         } catch (RequestException $e) {

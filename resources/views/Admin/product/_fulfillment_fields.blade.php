@@ -1,7 +1,9 @@
 @php
     $editingProduct = $product ?? null;
-    $selectedSource = old('fulfillment_source', $editingProduct?->fulfillment_source ?? ($editingProduct?->external_id ? 'like4app' : 'none'));
-    $selectedMode = old('fulfillment_mode', $editingProduct?->fulfillment_mode ?? ($selectedSource === 'like4app' ? 'automatic' : 'manual'));
+    $allowOld = isset($useOld) ? (bool) $useOld : (!$editingProduct || (string) old('_edit_product_id') === (string) $editingProduct->id);
+    $fOld = static fn (string $key, $default = null) => $allowOld ? old($key, $default) : $default;
+    $selectedSource = $fOld('fulfillment_source', $editingProduct?->fulfillment_source ?? ($editingProduct?->external_id ? 'like4app' : 'none'));
+    $selectedMode = $fOld('fulfillment_mode', $editingProduct?->fulfillment_mode ?? ($selectedSource === 'like4app' ? 'automatic' : 'manual'));
 @endphp
 <div class="card mb-4" id="digital-fulfillment-card">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -23,7 +25,7 @@
                 <label class="form-label">نوع المنتج</label>
                 <select class="form-select" name="type" id="product_type">
                     @foreach(['product'=>'منتج عادي','subscription'=>'اشتراك','gift_card'=>'بطاقة هدية','digital_code'=>'كود رقمي','service'=>'خدمة'] as $value=>$label)
-                        <option value="{{ $value }}" @selected(old('type', $editingProduct?->type ?? 'product') === $value)>{{ $label }}</option>
+                        <option value="{{ $value }}" @selected($fOld('type', $editingProduct?->type ?? 'product') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -45,28 +47,28 @@
         </div>
 
         <div class="row">
-            <div class="col-md-3 mb-3"><label class="form-label">البراند</label><input class="form-control" name="brand" maxlength="150" value="{{ old('brand', $editingProduct?->brand) }}" placeholder="Netflix / Apple / PlayStation"></div>
-            <div class="col-md-3 mb-3"><label class="form-label">المنطقة / الدولة</label><input class="form-control" name="region" maxlength="150" value="{{ old('region', $editingProduct?->region) }}" placeholder="Egypt / US / Global"></div>
-            <div class="col-md-3 mb-3"><label class="form-label">الفئة / القيمة</label><input class="form-control" name="denomination" maxlength="100" value="{{ old('denomination', $editingProduct?->denomination) }}" placeholder="25 USD / 1 Month"></div>
-            <div class="col-md-3 mb-3"><label class="form-label">مدة الصلاحية العامة</label><input class="form-control" name="validity_text" maxlength="255" value="{{ old('validity_text', $editingProduct?->validity_text) }}" placeholder="صالح 12 شهر"></div>
+            <div class="col-md-3 mb-3"><label class="form-label">البراند</label><input class="form-control" name="brand" maxlength="150" value="{{ $fOld('brand', $editingProduct?->brand) }}" placeholder="Netflix / Apple / PlayStation"></div>
+            <div class="col-md-3 mb-3"><label class="form-label">المنطقة / الدولة</label><input class="form-control" name="region" maxlength="150" value="{{ $fOld('region', $editingProduct?->region) }}" placeholder="Egypt / US / Global"></div>
+            <div class="col-md-3 mb-3"><label class="form-label">الفئة / القيمة</label><input class="form-control" name="denomination" maxlength="100" value="{{ $fOld('denomination', $editingProduct?->denomination) }}" placeholder="25 USD / 1 Month"></div>
+            <div class="col-md-3 mb-3"><label class="form-label">مدة الصلاحية العامة</label><input class="form-control" name="validity_text" maxlength="255" value="{{ $fOld('validity_text', $editingProduct?->validity_text) }}" placeholder="صالح 12 شهر"></div>
         </div>
         <div class="row mb-2">
-            <div class="col-md-3 form-check form-switch ms-3"><input type="hidden" name="is_featured" value="0"><input class="form-check-input" type="checkbox" name="is_featured" value="1" id="is_featured" @checked(old('is_featured', $editingProduct?->is_featured ?? false))><label class="form-check-label" for="is_featured">منتج مميز</label></div>
-            <div class="col-md-3 form-check form-switch ms-3"><input type="hidden" name="is_best_seller" value="0"><input class="form-check-input" type="checkbox" name="is_best_seller" value="1" id="is_best_seller" @checked(old('is_best_seller', $editingProduct?->is_best_seller ?? false))><label class="form-check-label" for="is_best_seller">الأكثر مبيعاً</label></div>
+            <div class="col-md-3 form-check form-switch ms-3"><input type="hidden" name="is_featured" value="0"><input class="form-check-input" type="checkbox" name="is_featured" value="1" id="is_featured" @checked($fOld('is_featured', $editingProduct?->is_featured ?? false))><label class="form-check-label" for="is_featured">منتج مميز</label></div>
+            <div class="col-md-3 form-check form-switch ms-3"><input type="hidden" name="is_best_seller" value="0"><input class="form-check-input" type="checkbox" name="is_best_seller" value="1" id="is_best_seller" @checked($fOld('is_best_seller', $editingProduct?->is_best_seller ?? false))><label class="form-check-label" for="is_best_seller">الأكثر مبيعاً</label></div>
         </div>
 
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label class="form-label">عنوان فرعي</label>
-                <input class="form-control" type="text" name="subtitle" maxlength="255" value="{{ old('subtitle', $editingProduct?->subtitle) }}">
+                <input class="form-control" type="text" name="subtitle" maxlength="255" value="{{ $fOld('subtitle', $editingProduct?->subtitle) }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label class="form-label">Provider Product ID / Like4App ID</label>
-                <input class="form-control" type="text" name="external_id" maxlength="255" value="{{ old('external_id', $editingProduct?->external_id) }}">
+                <input class="form-control" type="text" name="external_id" maxlength="255" value="{{ $fOld('external_id', $editingProduct?->external_id) }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label class="form-label">أقصى كمية لكل طلب (0 = بدون حد)</label>
-                <input class="form-control" type="number" min="0" name="max_quantity" value="{{ old('max_quantity', $editingProduct?->max_quantity ?? 0) }}">
+                <input class="form-control" type="number" min="0" name="max_quantity" value="{{ $fOld('max_quantity', $editingProduct?->max_quantity ?? 0) }}">
             </div>
         </div>
 
@@ -75,24 +77,24 @@
                 <label class="form-label">نوع المخزون</label>
                 <select class="form-select" name="inventory_type" id="inventory_type">
                     @foreach(['digital'=>'رقمي','service'=>'خدمة'] as $value=>$label)
-                        <option value="{{ $value }}" @selected(old('inventory_type', $editingProduct?->inventory_type ?? 'digital') === $value)>{{ $label }}</option>
+                        <option value="{{ $value }}" @selected($fOld('inventory_type', $editingProduct?->inventory_type ?? 'digital') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-8 mb-3 d-flex flex-wrap gap-4 align-items-end pb-2">
                 <div class="form-check form-switch">
                     <input type="hidden" name="track_stock" value="0">
-                    <input class="form-check-input" type="checkbox" name="track_stock" value="1" id="track_stock" @checked(old('track_stock', $editingProduct?->track_stock ?? false))>
+                    <input class="form-check-input" type="checkbox" name="track_stock" value="1" id="track_stock" @checked($fOld('track_stock', $editingProduct?->track_stock ?? false))>
                     <label class="form-check-label" for="track_stock">تتبع المخزون</label>
                 </div>
                 <div class="form-check form-switch">
                     <input type="hidden" name="allow_serial_backorder" value="0">
-                    <input class="form-check-input" type="checkbox" name="allow_serial_backorder" value="1" id="allow_serial_backorder" @checked(old('allow_serial_backorder', $editingProduct?->allow_serial_backorder ?? true))>
+                    <input class="form-check-input" type="checkbox" name="allow_serial_backorder" value="1" id="allow_serial_backorder" @checked($fOld('allow_serial_backorder', $editingProduct?->allow_serial_backorder ?? true))>
                     <label class="form-check-label" for="allow_serial_backorder">السماح بإنشاء الطلب عند نفاد الأكواد</label>
                 </div>
                 <div class="form-check form-switch">
                     <input type="hidden" name="includes_shipping" value="0">
-                    <input class="form-check-input" type="checkbox" name="includes_shipping" value="1" id="includes_shipping" @checked(old('includes_shipping', $editingProduct?->includes_shipping ?? false))>
+                    <input class="form-check-input" type="checkbox" name="includes_shipping" value="1" id="includes_shipping" @checked($fOld('includes_shipping', $editingProduct?->includes_shipping ?? false))>
                     <label class="form-check-label" for="includes_shipping">يشمل شحن</label>
                 </div>
             </div>
@@ -101,15 +103,15 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">تعليمات الاستخدام</label>
-                <textarea class="form-control" name="instructions" rows="3">{{ old('instructions', $editingProduct?->instructions) }}</textarea>
+                <textarea class="form-control" name="instructions" rows="3">{{ $fOld('instructions', $editingProduct?->instructions) }}</textarea>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">الشروط</label>
-                <textarea class="form-control" name="terms" rows="3">{{ old('terms', $editingProduct?->terms) }}</textarea>
+                <textarea class="form-control" name="terms" rows="3">{{ $fOld('terms', $editingProduct?->terms) }}</textarea>
             </div>
             <div class="col-md-12 mb-3">
                 <label class="form-label">رابط مرجعي / صفحة المزود</label>
-                <input class="form-control" type="url" name="url" maxlength="500" value="{{ old('url', $editingProduct?->url) }}">
+                <input class="form-control" type="url" name="url" maxlength="500" value="{{ $fOld('url', $editingProduct?->url) }}">
             </div>
         </div>
 

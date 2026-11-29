@@ -121,10 +121,16 @@ return [
         'mtls_cert_path' => env('LIKE4APP_MTLS_CERT_PATH'),
         'mtls_cert_password' => env('LIKE4APP_MTLS_CERT_PASSWORD'),
         'mtls_cert_type' => env('LIKE4APP_MTLS_CERT_TYPE', 'P12'),
+        'profit_margin' => (float) env('LIKE4APP_PROFIT_MARGIN', 0),
     ],
     'deepseek' => [
         'api_key' => env('DEEPSEEK_API_KEY'),
         'model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
         'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com/v1'),
     ],
+
+    'restcountries' => [
+        'key' => env('RESTCOUNTRIES_API_KEY'),
+    ],
+
 ];

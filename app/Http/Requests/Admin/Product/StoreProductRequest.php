@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Product;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
@@ -59,7 +60,14 @@ class StoreProductRequest extends FormRequest
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'status_id' => 'required|in:1,2,3',
-            'sku' => 'nullable|string|max:100|unique:products,sku,' . $this->route('id'),
+            'sku' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::unique('products', 'sku')
+                    ->ignore($this->route('id'))
+                    ->whereNull('deleted_at'),
+            ],
             'sign_currency' => 'nullable|string|max:20',
             'subtitle' => 'nullable|string|max:255',
             'brand' => 'nullable|string|max:150',

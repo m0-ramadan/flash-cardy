@@ -101,15 +101,15 @@ Route::prefix('v1')->group(function () {
         Route::post('verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
     });
 
-    Route::get('home', [HomeController::class, 'index']);
+    Route::get('home', [HomeController::class, 'index'])->middleware('api.cache');
 
-    Route::get('social-media', [SocialMediaController::class, 'index']);
+    Route::get('social-media', [SocialMediaController::class, 'index'])->middleware('api.cache:1800');
 
     Route::get('static-pages/{slug}', [StaticPagesController::class, 'index']);
 
     Route::get('faqs', [FaqController::class, 'index']);
 
-    Route::get('ads', [AdsController::class, 'index']);
+    Route::get('ads', [AdsController::class, 'index'])->middleware('api.cache');
 
     Route::post('contact-us', [ContactUsController::class, 'store'])->middleware('throttle:contact-public')->name('contact.store');
 
@@ -128,18 +128,18 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('categories')->group(function () {
-        Route::get('/', [CategoryController::class, 'index']);
-        Route::get('/{id}', [CategoryController::class, 'show']);
+        Route::get('/', [CategoryController::class, 'index'])->middleware('api.cache');
+        Route::get('/{id}', [CategoryController::class, 'show'])->middleware('api.cache');
     });
 
     Route::prefix('products')->group(function () {
-        Route::get('/', [ProductController::class, 'index']);
-        Route::get('/{id}', [ProductController::class, 'show']);
+        Route::get('/', [ProductController::class, 'index'])->middleware('api.cache:120');
+        Route::get('/{id}', [ProductController::class, 'show'])->middleware('api.cache:120');
     });
 
-    Route::get('/languages', [LanguageController::class, 'index']);
-    Route::get('/banners', [BannerController::class, 'index']);
-    Route::get('/payment-methods', [OrderController::class, 'paymentMethods']);
+    Route::get('/languages', [LanguageController::class, 'index'])->middleware('api.cache:1800');
+    Route::get('/banners', [BannerController::class, 'index'])->middleware('api.cache');
+    Route::get('/payment-methods', [OrderController::class, 'paymentMethods'])->middleware('api.cache:1800');
 
     Route::get('/customization-options', [CustomizationOptionsController::class, 'index'])->name('customization_options');
 
@@ -167,5 +167,5 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/country-from-ip', [InfoIpController::class, 'getCountryAndCurrency']);
-    Route::get('/setting', [SettingController::class, 'index']);
+    Route::get('/setting', [SettingController::class, 'index'])->middleware('api.cache:1800');
 });
