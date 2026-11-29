@@ -403,8 +403,8 @@ Route::prefix('admin')->as('admin.')->middleware(['auth:admin', 'admin.active', 
         Route::post('/', [StaticPageController::class, 'store'])->name('store');
         Route::get('/{staticPage}', [StaticPageController::class, 'show'])->name('show');
         Route::get('/{page}/edit', [StaticPageController::class, 'edit'])->name('edit');
-        Route::put('/{page}', [StaticPageController::class, 'update'])->name('update');
-        Route::delete('/{page}', [StaticPageController::class, 'destroy'])->name('destroy');
+        Route::put('/{staticPage}', [StaticPageController::class, 'update'])->name('update');
+        Route::delete('/{staticPage}', [StaticPageController::class, 'destroy'])->name('destroy');
         Route::post('/bulk-action', [StaticPageController::class, 'bulkAction'])->name('bulk-action');
         // طرق الذكاء الاصطناعي
         Route::get('/{page}/edit-with-ai', [StaticPageController::class, 'editWithAI'])->name('edit-with-ai');
