@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  * - Only GET requests without an Authorization header / auth cookie are cached,
  *   so per-user data (favourites, cart) is never shared.
  * - The cache key includes the full URL and Accept-Language.
+ * - Responses are sent as private + Vary: Accept-Language so the hosting CDN
+ *   never serves one language's cached body to the other language.
  * - Any save/delete on catalogue models bumps "api_cache_version"
  *   (see AppServiceProvider), so dashboard changes show up immediately.
  */
@@ -34,7 +36,10 @@ class CacheApiResponse
             return response($cached['body'], 200, [
                 'Content-Type' => 'application/json',
                 'X-Api-Cache' => 'HIT',
-                'Cache-Control' => 'public, max-age=60',
+                // private: the hosting CDN (hcdn) caches "public" responses by URL only,
+                // ignoring Accept-Language, so English visitors got Arabic data.
+                'Cache-Control' => 'private, max-age=60',
+                'Vary' => 'Accept-Language, Origin, Accept-Encoding',
             ]);
         }
 
@@ -44,7 +49,8 @@ class CacheApiResponse
             && str_contains((string) $response->headers->get('Content-Type'), 'json')) {
             Cache::put($key, ['body' => $response->getContent()], $ttl);
             $response->headers->set('X-Api-Cache', 'MISS');
-            $response->headers->set('Cache-Control', 'public, max-age=60');
+            $response->headers->set('Cache-Control', 'private, max-age=60');
+            $response->headers->set('Vary', 'Accept-Language, Origin, Accept-Encoding');
         }
 
         return $response;
