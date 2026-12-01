@@ -7,6 +7,7 @@ use App\Models\Visitor;
 use Jenssegers\Agent\Agent;
 use Illuminate\Http\Request;
 use Torann\GeoIP\Facades\GeoIP;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 
@@ -17,12 +18,25 @@ class LogVisitor
         $response = $next($request);
 
         try {
-            $ip = $this->getClientIp($request);
-            $agent = new Agent();
-            $agent->setUserAgent($request->userAgent());
+            // Skip internal SSR ("node") bursts and cached API HITs to avoid unnecessary DB writes
+            $ua = trim((string) $request->userAgent());
+            if ($ua === 'node' || $response->headers->get('X-Api-Cache') === 'HIT') {
+                return $response;
+            }
 
-            // Get GeoIP information with fallback
-            $geo = $this->getGeoIpData($ip);
+            $ip = $this->getClientIp($request);
+
+            // Deduplicate rapid concurrent hits from the same IP + path (60s window)
+            $dedupeKey = 'visitor_log:' . md5($ip . '|' . $request->path());
+            if (!Cache::add($dedupeKey, 1, 60)) {
+                return $response;
+            }
+
+            $agent = new Agent();
+            $agent->setUserAgent($ua);
+
+            // Cache GeoIP lookup per IP for 24 hours to avoid repeated external calls
+            $geo = Cache::remember('visitor_geo:' . md5($ip), now()->addDay(), fn () => $this->getGeoIpData($ip));
             
             // Get host safely
             $host = $this->getHostByIp($ip);
