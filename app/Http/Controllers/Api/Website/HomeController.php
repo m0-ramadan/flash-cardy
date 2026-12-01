@@ -40,7 +40,7 @@ class HomeController extends Controller
             // ============================
             $banners = Banner::with([
                 'type',
-                'items',
+                'items' => fn($q) => $q->where('is_active', true)->orderBy('item_order'),
                 'sliderSetting',
                 'gridLayout'
             ])
