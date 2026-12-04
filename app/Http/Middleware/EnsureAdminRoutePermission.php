@@ -11,7 +11,7 @@ class EnsureAdminRoutePermission
     private array $moduleMap = [
         'admins' => 'admins', 'roles' => 'roles', 'assign-roles' => 'roles', 'permissions' => 'permissions',
         'users' => 'users', 'products' => 'products', 'categories' => 'categories', 'orders' => 'orders', 'order' => 'orders',
-        'banners' => 'banners', 'banner-items' => 'banners', 'coupons' => 'coupons', 'settings' => 'settings',
+        'banners' => 'banners', 'banner-items' => 'banners', 'coupons' => 'coupons', 'discounts' => 'products', 'settings' => 'settings',
         'payment-methods' => 'payment_methods', 'payment_methods' => 'payment_methods', 'contact-us' => 'contact_us', 'contactus' => 'contact_us',
         'articles' => 'articles', 'article-categories' => 'article_categories', 'article-comments' => 'article_comments',
         'faqs' => 'faqs', 'languages' => 'languages', 'social-media' => 'social_media', 'static-pages' => 'static_pages',

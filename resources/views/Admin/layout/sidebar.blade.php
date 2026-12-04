@@ -171,12 +171,19 @@
                </a>
            </li> --}}
 
-           {{-- <li class="menu-item ">
+           <li class="menu-item {{ request()->routeIs('admin.discounts.*') ? 'active' : '' }}">
+               <a href="{{ route('admin.discounts.index') }}" class="menu-link">
+                   <i class="menu-icon ti ti-discount-2"></i>
+                   <div>الخصومات</div>
+               </a>
+           </li>
+
+           <li class="menu-item {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
                <a href="{{ route('admin.coupons.index') }}" class="menu-link">
-                   <i class="menu-icon ti ti-discount"></i>
+                   <i class="menu-icon ti ti-ticket"></i>
                    <div>الكوبونات</div>
                </a>
-           </li> --}}
+           </li>
            <li class="menu-item">
                <a href="{{ route('admin.articles.index') }}" class="menu-link">
                    <i class="menu-icon ti ti-article"></i>

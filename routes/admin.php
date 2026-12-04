@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\StaticPageController;
 use App\Http\Controllers\Admin\SubscribeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VisitorController;
+use App\Http\Controllers\Admin\DiscountController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -103,6 +104,14 @@ Route::prefix('admin')->as('admin.')->middleware(['auth:admin', 'admin.active', 
     });
 
     // coupons
+    Route::prefix('discounts')->name('discounts.')->group(function () {
+        Route::get('/', [DiscountController::class, 'index'])->name('index');
+        Route::post('/global/apply', [DiscountController::class, 'applyGlobal'])->name('global.apply');
+        Route::post('/global/remove', [DiscountController::class, 'removeGlobal'])->name('global.remove');
+        Route::post('/product', [DiscountController::class, 'storeProduct'])->name('product.store');
+        Route::delete('/product/{product}', [DiscountController::class, 'destroyProduct'])->name('product.destroy');
+    });
+
     Route::prefix('coupons')->name('coupons.')->group(function () {
         Route::get('/', [CouponController::class, 'index'])->name('index');
         Route::get('/create', [CouponController::class, 'create'])->name('create');
