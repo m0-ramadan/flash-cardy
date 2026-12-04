@@ -12,6 +12,13 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         $locale = $request->get('Accept-Language', app()->getLocale());
+        $converter = app(\App\Services\Currency\CurrencyConversionService::class);
+        $currencyInfo = $converter->resolveForRequest($request);
+        $baseEgpPrice = is_numeric($this->price) ? (float) $this->price : 0.0;
+        $convertedPrice = $converter->convert($baseEgpPrice, $currencyInfo);
+        $formattedPrice = $baseEgpPrice > 0
+            ? $converter->format($convertedPrice, $currencyInfo)
+            : $this->resolvedPriceText($locale);
 
         return [
             // ================== Basic Info ==================
@@ -19,9 +26,11 @@ class ProductResource extends JsonResource
             'name'              => $this->getTranslation('name', $locale),
             'slug'              => $this->slug ?? Str::slug($this->getTranslation('name', 'en')),
             'description'       => $this->getTranslation('description', $locale),
-            'price'             => $this->price . $this->sign_currency,
-            'price_text' => $this->resolvedPriceText($locale),
-            'final_price'       => $this->resolvedPriceText($locale),
+            'price'             => $convertedPrice . $currencyInfo['code'],
+            'price_text'        => $formattedPrice,
+            'final_price'       => $formattedPrice,
+            'currency'          => $currencyInfo['code'],
+            'base_price_egp'    => $baseEgpPrice,
             // 'has_discount'      => (bool) $this->has_discount,
             'has_discount'      => (bool)0,
             'includes_tax'      => (bool) $this->includes_tax,

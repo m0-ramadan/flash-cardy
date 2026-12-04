@@ -30,7 +30,8 @@ class CacheApiResponse
         $ttl = (int) ($ttl ?: config('cache.api_ttl', 300));
         $version = (int) Cache::get('api_cache_version', 1);
         $lang = (string) $request->header('Accept-Language', app()->getLocale());
-        $key = 'api_resp:' . $version . ':' . md5($request->fullUrl() . '|' . $lang);
+        $currency = app(\App\Services\Currency\CurrencyConversionService::class)->resolveForRequest($request)['code'] ?? 'EGP';
+        $key = 'api_resp:' . $version . ':' . md5($request->fullUrl() . '|' . $lang . '|' . $currency);
 
         if ($cached = Cache::get($key)) {
             return response($cached['body'], 200, [
