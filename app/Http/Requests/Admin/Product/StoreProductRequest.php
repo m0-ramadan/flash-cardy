@@ -80,6 +80,8 @@ class StoreProductRequest extends FormRequest
             'inventory_type' => 'nullable|in:physical,digital,service',
             'track_stock' => 'nullable|boolean',
             'max_quantity' => 'nullable|integer|min:0|max:100000',
+            'order_rate_limit' => 'nullable|integer|min:0|max:100000',
+            'order_rate_window' => 'nullable|in:minute,hour,day',
             'instructions' => 'nullable|string|max:20000',
             'terms' => 'nullable|string|max:20000',
             'url' => 'nullable|url|max:500',

@@ -355,6 +355,56 @@ class Product extends Model
     /**
      * توليد رمز منتج (SKU) فريد وتلقائي
      */
+    public function getOrderRateLimit(): array
+    {
+        if (!$this->id) {
+            return ['limit' => 0, 'window' => 'hour'];
+        }
+
+        $raw = \Illuminate\Support\Facades\Cache::remember(
+            'product_order_limit_' . $this->id,
+            300,
+            fn () => \App\Models\Setting::where('key', 'product_order_limit_' . $this->id)->value('value')
+        );
+
+        if (!$raw) {
+            return ['limit' => 0, 'window' => 'hour'];
+        }
+
+        $decoded = json_decode((string) $raw, true);
+        if (!is_array($decoded)) {
+            return ['limit' => 0, 'window' => 'hour'];
+        }
+
+        $window = in_array($decoded['window'] ?? '', ['minute', 'hour', 'day'], true) ? $decoded['window'] : 'hour';
+        return [
+            'limit' => max(0, (int) ($decoded['limit'] ?? 0)),
+            'window' => $window,
+        ];
+    }
+
+    public function setOrderRateLimit(int $limit, string $window = 'hour'): void
+    {
+        if (!$this->id) {
+            return;
+        }
+
+        $key = 'product_order_limit_' . $this->id;
+        $limit = max(0, $limit);
+        $window = in_array($window, ['minute', 'hour', 'day'], true) ? $window : 'hour';
+
+        if ($limit === 0) {
+            \App\Models\Setting::where('key', $key)->delete();
+        } else {
+            \App\Models\Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => json_encode(['limit' => $limit, 'window' => $window])]
+            );
+        }
+
+        \Illuminate\Support\Facades\Cache::forget($key);
+    }
+
     public static function generateUniqueSku(string $prefix = 'SKU'): string
     {
         do {

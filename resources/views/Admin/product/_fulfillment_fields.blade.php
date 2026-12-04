@@ -72,6 +72,26 @@
             </div>
         </div>
 
+        @php
+            $rateLimitCfg = $editingProduct ? $editingProduct->getOrderRateLimit() : ['limit' => 0, 'window' => 'hour'];
+            $rateLimitVal = $fOld('order_rate_limit', $rateLimitCfg['limit']);
+            $rateWindowVal = $fOld('order_rate_window', $rateLimitCfg['window']);
+        @endphp
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">الحد الأقصى لعدد الطلبات على المنتج (0 = بدون حد)</label>
+                <input class="form-control" type="number" min="0" name="order_rate_limit" value="{{ $rateLimitVal }}" placeholder="مثال: 5">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">خلال الفترة الزمنية</label>
+                <select class="form-select" name="order_rate_window">
+                    <option value="minute" @selected($rateWindowVal === 'minute')>في الدقيقة</option>
+                    <option value="hour" @selected($rateWindowVal === 'hour')>في الساعة</option>
+                    <option value="day" @selected($rateWindowVal === 'day')>في اليوم</option>
+                </select>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label class="form-label">نوع المخزون</label>

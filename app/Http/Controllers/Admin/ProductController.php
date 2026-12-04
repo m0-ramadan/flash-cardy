@@ -1322,6 +1322,12 @@ class ProductController extends Controller
             'fulfillment_mode' => $mode,
             'allow_serial_backorder' => $request->boolean('allow_serial_backorder', true),
         ]);
+        if ($product->id && ($request->has('order_rate_limit') || $request->has('order_rate_window'))) {
+            $product->setOrderRateLimit(
+                (int) $request->input('order_rate_limit', 0),
+                (string) $request->input('order_rate_window', 'hour')
+            );
+        }
         if ($digital) {
             $product->track_stock = false;
             $product->reserved_stock = 0;

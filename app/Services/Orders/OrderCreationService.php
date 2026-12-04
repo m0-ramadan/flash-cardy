@@ -5,7 +5,20 @@ class OrderCreationService {
  public function __construct(private ProductPricingService $pricing,private InventoryService $inventory,private LocalSerialFulfillmentService $localSerials,private CouponReservationService $coupons,private SecureUploadService $uploads){}
  public function create(Request $request,PaymentMethod $method): array { $user=$request->user(); if(!$user)throw new \RuntimeException('Authentication required.'); return DB::transaction(function()use($request,$method,$user){$cart=Cart::where('user_id',$user->id)->lockForUpdate()->first();if(!$cart)throw new \RuntimeException('السلة فارغة.');$items=$cart->items()->with(['product','designFile'])->lockForUpdate()->get();if($items->isEmpty())throw new \RuntimeException('السلة فارغة.');
   $address=$this->address($request,$user->id); $shippingSnapshot=$address?$this->addressSnapshot($address):null; $subtotal=0.0; $prepared=[];
-  foreach($items as $item){$product=Product::whereKey($item->product_id)->lockForUpdate()->first();if(!$product||(int)$product->status_id!==1)throw new \RuntimeException('أحد المنتجات غير متاح حاليًا.');$price=$this->pricing->calculate($product,(array)$item->customization_snapshot,(int)$item->quantity);$subtotal+= (float)$price['line_total'];$prepared[]=[$item,$product,$price];}
+  foreach($items as $item){
+   $product=Product::whereKey($item->product_id)->lockForUpdate()->first();
+   if(!$product||(int)$product->status_id!==1)throw new \RuntimeException('أحد المنتجات غير متاح حاليًا.');
+   $rateCfg=$product->getOrderRateLimit();
+   if(($rateCfg['limit']??0)>0){
+    $since=match($rateCfg['window']??'hour'){'minute'=>now()->subMinute(),'day'=>now()->subDay(),default=>now()->subHour()};
+    $recentCount=OrderItem::where('product_id',$product->id)->whereHas('order',fn($q)=>$q->where('created_at','>=',$since)->where('status','!=','cancelled'))->count();
+    if($recentCount>=$rateCfg['limit']){
+     $wLabel=match($rateCfg['window']??'hour'){'minute'=>'في الدقيقة','day'=>'في اليوم',default=>'في الساعة'};
+     throw new \RuntimeException("تم الوصول للحد الأقصى للطلبات على هذا المنتج ({$rateCfg['limit']} طلب {$wLabel}). يرجى المحاولة لاحقاً.");
+    }
+   }
+   $price=$this->pricing->calculate($product,(array)$item->customization_snapshot,(int)$item->quantity);$subtotal+= (float)$price['line_total'];$prepared[]=[$item,$product,$price];
+  }
   $order=Order::create(['user_id'=>$user->id,'cart_id'=>$cart->id,'session_id'=>null,'order_number'=>$this->number(),'customer_name'=>$request->input('customer_name',$user->name),'customer_phone'=>$request->input('customer_phone',$user->phone),'customer_email'=>$request->input('customer_email',$user->email),'subtotal'=>round($subtotal,4),'shipping_amount'=>0,'discount_amount'=>0,'tax_amount'=>0,'total_amount'=>round($subtotal,4),'payment_method'=>(string)$method->id,'payment_method_id'=>$method->id,'currency'=>config('commerce.base_currency','EGP'),'status'=>'pending','order_state'=>'pending','status_payment'=>'pending','payment_state'=>'pending','fulfillment_status'=>'unfulfilled','notes'=>$request->input('notes'),'address_id'=>$address?->id,'shipping_address'=>$address?->address_details,'shipping_address_snapshot'=>$shippingSnapshot,'billing_address_snapshot'=>$shippingSnapshot]);
   if($request->hasFile('image')){$f=$this->uploads->storeImage($request->file('image'),'order',$user->id);$order->forceFill(['image'=>$f->path])->save();}
   foreach($prepared as [$cartItem,$product,$price]){
