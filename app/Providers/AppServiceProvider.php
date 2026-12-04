@@ -32,6 +32,22 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Pagination\Paginator::useBootstrapFive();
 
+        // Ensure every newly created user automatically gets a wallet with base currency
+        \App\Models\User::created(static function (\App\Models\User $user): void {
+            try {
+                \App\Models\Wallet\UserWallet::firstOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'balance' => 0,
+                        'held_balance' => 0,
+                        'currency' => config('commerce.base_currency', 'EGP'),
+                    ]
+                );
+            } catch (\Throwable $e) {
+                // never block user creation
+            }
+        });
+
         // Any change to catalogue/settings data invalidates the public API
         // response cache (App\Http\Middleware\CacheApiResponse).
         $bump = static function (): void {
