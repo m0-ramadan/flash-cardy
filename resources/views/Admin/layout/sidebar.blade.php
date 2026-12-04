@@ -155,6 +155,13 @@
                </a>
            </li>
 
+           <li class="menu-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+               <a href="{{ route('admin.reports.index') }}" class="menu-link">
+                   <i class="menu-icon ti ti-chart-bar"></i>
+                   <div>تقارير المبيعات</div>
+               </a>
+           </li>
+
 
 
            {{-- <li class="menu-item ">
