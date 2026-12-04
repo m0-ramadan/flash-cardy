@@ -39,18 +39,25 @@ class OrderDetailsResource extends JsonResource
                     'product'        => $item->product ? new ProductResource($item->product) : null,
 
                     'serials' => collect($item->serial_codes ?? [])->map(function ($code) use ($likeCardService) {
-                        $serialCode = is_array($code) ? ($code['serial_code'] ?? null) : null;
+                        $rawSerialCode = is_array($code) ? ($code['serial_code'] ?? null) : null;
                         $serialNumber = is_array($code) ? ($code['serial_number'] ?? null) : $code;
+                        $pin = null;
 
                         try {
-                            if ($serialCode && is_array($code) && ($code['source'] ?? null) === 'local') {
-                                $voucherCode = Crypt::decryptString($serialCode);
+                            if ($rawSerialCode && is_array($code) && ($code['source'] ?? null) === 'local') {
+                                $voucherCode = Crypt::decryptString($rawSerialCode);
+                                $serialCode = $voucherCode;
                                 $serialNumber = $serialNumber ?: $voucherCode;
+                                if (!empty($code['pin'])) {
+                                    $pin = Crypt::decryptString($code['pin']);
+                                }
                             } else {
-                                $voucherCode = $serialCode ? $likeCardService->decryptSerial($serialCode) : null;
+                                $voucherCode = $rawSerialCode ? $likeCardService->decryptSerial($rawSerialCode) : null;
+                                $serialCode = $voucherCode ?: $rawSerialCode;
                             }
                         } catch (\Throwable $e) {
-                            $voucherCode = null;
+                            $voucherCode = is_string($rawSerialCode) ? $rawSerialCode : null;
+                            $serialCode = $voucherCode;
                         }
 
                         return [
@@ -60,6 +67,7 @@ class OrderDetailsResource extends JsonResource
                             'serial_number' => $serialNumber,
                             'serial_code'   => $serialCode,
                             'voucher_code'  => $voucherCode,
+                            'pin'           => $pin,
                             'valid_to'      => is_array($code)
                                 ? ($code['valid_to'] ?? null)
                                 : null,

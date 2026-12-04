@@ -135,7 +135,7 @@ class LocalSerialFulfillmentService
     {
         return DB::transaction(function () use ($item, $force) {
             $locked = OrderItem::with('product')->whereKey($item->id)->lockForUpdate()->firstOrFail();
-            if ($this->sourceFor($locked) !== 'local_serials') return ['success'=>true,'status'=>'not_required','assigned'=>0];
+            if (!$force && $this->sourceFor($locked) !== 'local_serials') return ['success'=>true,'status'=>'not_required','assigned'=>0];
             if ($this->modeFor($locked) === 'manual' && !$force) {
                 $this->markWaiting($locked, 'awaiting_manual');
                 return ['success'=>false,'status'=>'awaiting_manual','assigned'=>0];
@@ -210,16 +210,20 @@ class LocalSerialFulfillmentService
     public function syncOrderStatus(Order $order): void
     {
         $order->loadMissing('items.product');
-        $needsFulfillment = $order->items->filter(fn($i)=>in_array($this->sourceFor($i), ['local_serials','like4app'], true));
+        $needsFulfillment = $order->items->filter(fn($i)=>in_array($this->sourceFor($i), ['local_serials','like4app'], true) || !empty($i->serial_codes));
         if ($needsFulfillment->isEmpty()) return;
         $all = $needsFulfillment->every(function ($item) {
-            if ($this->sourceFor($item)==='local_serials') return $item->serial_status==='delivered' && (bool)$item->fulfilled_at;
+            if ($this->sourceFor($item)==='local_serials' || !empty($item->serial_codes)) return $item->serial_status==='delivered' && (bool)$item->fulfilled_at;
             return $item->provider_status==='fulfilled' && (bool)$item->fulfilled_at;
         });
-        $order->forceFill([
+        $updates = [
             'fulfillment_status'=>$all?'fulfilled':'processing',
             'fulfilled_at'=>$all?($order->fulfilled_at?:now()):null,
-        ])->save();
+        ];
+        if ($all && in_array($order->status, ['pending', 'paid', 'processing'], true)) {
+            $updates['status'] = 'completed';
+        }
+        $order->forceFill($updates)->save();
     }
 
     public function sourceFor(OrderItem $item): string

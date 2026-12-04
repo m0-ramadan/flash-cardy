@@ -125,7 +125,7 @@
                                         @endif
 
                                         <!-- خيارات تعيين وإرسال الأكواد يدوياً -->
-                                        @if($item->serial_status !== 'delivered' && ($item->product?->fulfillment_source === 'local_serials' || !empty($item->product?->serials)))
+                                        @if($item->serial_status !== 'delivered')
                                             <div class="card p-3 border border-primary border-opacity-25 mt-2">
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                     <span class="small fw-bold">إدارة تسليم الأكواد لهذا المنتج:</span>
