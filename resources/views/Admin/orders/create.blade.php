@@ -160,12 +160,34 @@ function fillCustomerInfo(select) {
     }
 }
 
+// بحث Select2 داخل قوائم المنتجات (كل المنتجات محمّلة، والبحث فلترة فورية)
+function initProductSelect($el) {
+    if (!window.jQuery || !jQuery.fn || !jQuery.fn.select2) return; // fallback: select عادي
+    $el.select2({
+        width: '100%',
+        dir: 'rtl',
+        placeholder: 'ابحث باسم المنتج...',
+        allowClear: true,
+        language: {
+            noResults: function () { return 'لا توجد نتائج'; },
+            searching: function () { return 'جاري البحث...'; }
+        }
+    });
+}
+
 function addProductRow() {
     const container = document.getElementById('products-container');
     const firstRow = container.querySelector('.product-row');
     const clone = firstRow.cloneNode(true);
 
     const select = clone.querySelector('.product-select');
+    // إزالة آثار Select2 المنسوخة من الصف الأول قبل إعادة التهيئة
+    clone.querySelectorAll('.select2-container').forEach(function (el) { el.remove(); });
+    select.removeAttribute('data-select2-id');
+    select.removeAttribute('tabindex');
+    select.classList.remove('select2-hidden-accessible');
+    select.querySelectorAll('option').forEach(function (o) { o.removeAttribute('data-select2-id'); });
+
     select.name = `items[${rowIndex}][product_id]`;
     select.value = '';
 
@@ -177,6 +199,7 @@ function addProductRow() {
     delBtn.disabled = false;
 
     container.appendChild(clone);
+    initProductSelect(jQuery(select));
     rowIndex++;
     calculateTotal();
 }
@@ -184,7 +207,10 @@ function addProductRow() {
 function removeProductRow(btn) {
     const rows = document.querySelectorAll('.product-row');
     if (rows.length > 1) {
-        btn.closest('.product-row').remove();
+        const row = btn.closest('.product-row');
+        const sel = row.querySelector('.product-select');
+        if (window.jQuery && jQuery(sel).data('select2')) jQuery(sel).select2('destroy');
+        row.remove();
         calculateTotal();
     }
 }
@@ -201,5 +227,10 @@ function calculateTotal() {
     });
     document.getElementById('order-total').innerText = total.toFixed(2) + " {{ config('commerce.base_currency', 'ر.س') }}";
 }
+
+// تهيئة البحث على الصف الأول
+jQuery(function () {
+    initProductSelect(jQuery('.product-select'));
+});
 </script>
 @endsection

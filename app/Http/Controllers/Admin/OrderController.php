@@ -114,10 +114,12 @@ class OrderController extends Controller
     {
         $users = User::orderBy('name')->get();
 
-        // جلب المنتجات النشطة فقط مع الترقيم
-        $products = Product::where('status_id', 1)
+        // كل المنتجات النشطة (بدون ترقيم) — الترقيم كان بيخفّي معظم المنتجات من قائمة الاختيار.
+        // eager load للخصم لتجنب N+1 عند حساب final_price لكل منتج.
+        $products = Product::with('discount')
+            ->where('status_id', 1)
             ->orderBy('id', 'desc')
-            ->paginate(10);
+            ->get();
 
         return view('Admin.orders.create', compact('users', 'products'));
     }

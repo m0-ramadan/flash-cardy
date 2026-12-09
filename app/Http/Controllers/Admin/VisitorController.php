@@ -54,7 +54,7 @@ class VisitorController extends Controller
         }
 
         $chartLabels = $dailyRaw->pluck('label')->values();
-        $chartCounts = $dailyRaw->pluck('total')->map(fn ($v) => (int) $v)->values();
+        $chartCounts = $dailyRaw->pluck('total')->map(fn($v) => (int) $v)->values();
 
         // Device breakdown
         $devicesRaw = (clone $baseQuery)
