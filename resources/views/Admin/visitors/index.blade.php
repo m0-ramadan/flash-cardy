@@ -90,14 +90,11 @@
                         <div class="card-body">
                             <div class="d-flex align-items-start justify-content-between">
                                 <div>
-                                    <span class="text-muted d-block mb-1">زوار فريدون (هذا الشهر)</span>
-                                    <h4 class="mb-0 text-warning">{{ number_format($stats['unique_month_ips']) }}</h4>
                                     <span class="text-muted d-block mb-1">زيارات الفترة المحددة</span>
-                                    <h4 class="mb-0 text-warning">{{ number_format($stats['period']) }}</h4>
+                                    <h4 class="mb-0 text-warning">{{ number_format($stats['period'] ?? 0) }}</h4>
                                 </div>
                                 <div class="avatar">
                                     <span class="avatar-initial rounded bg-label-warning">
-                                        <i class="ti ti-users fs-4"></i>
                                         <i class="ti ti-trending-up fs-4"></i>
                                     </span>
                                 </div>
