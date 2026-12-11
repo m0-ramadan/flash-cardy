@@ -231,7 +231,7 @@ class AuthController extends Controller
                 'otp' => Hash::make($otp),
                 'purpose' => 'password_reset',
                 'attempts' => 0,
-                'expires_at' => now()->addMinutes((int) env('OTP_EXPIRATION_MINUTES', 5)),
+                'expires_at' => now()->addMinutes(max(5, (int) config('auth.otp_expiration_minutes', 15))),
             ]);
 
             Mail::to($email)->send(new OtpMail($otp));
@@ -327,7 +327,7 @@ class AuthController extends Controller
             return $this->error('رمز OTP غير صالح أو منتهي الصلاحية', 422);
         }
 
-        $maxAttempts = (int) env('OTP_MAX_ATTEMPTS', 5);
+        $maxAttempts = max(3, (int) config('auth.otp_max_attempts', 5));
         if ((int) $record->attempts >= $maxAttempts) {
             $record->update(['used_at' => now()]);
             return $this->error('تم تجاوز عدد المحاولات المسموح بها، اطلب رمزًا جديدًا', 429);

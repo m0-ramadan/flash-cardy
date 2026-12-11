@@ -125,4 +125,7 @@ return [
 
     'password_timeout' => 10800,
 
+    'otp_expiration_minutes' => (int) env('OTP_EXPIRATION_MINUTES', 15),
+    'otp_max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
+
 ];
