@@ -54,59 +54,81 @@
              <!-- / Style Switcher-->
 
              <!-- Notification -->
+             @php
+                 $navNotifications = \App\Services\AdminNotificationService::latestForAdmin($user, 8);
+                 $navUnreadCount = \App\Services\AdminNotificationService::unreadCountForAdmin($user);
+             @endphp
              <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
                      data-bs-auto-close="outside" aria-expanded="false">
                      <i class="ti ti-bell ti-md" id="btn_notify"></i>
-                     <span class=" ">
-                         <span style="width: 14px;top: 8px;padding:0;height: 14px;"
-                             class="badge bg-danger rounded-pill badge-notifications"></span>
-
-                     </span>
+                     @if ($navUnreadCount > 0)
+                         <span class="badge bg-danger rounded-pill badge-notifications">{{ $navUnreadCount > 99 ? '99+' : $navUnreadCount }}</span>
+                     @endif
                  </a>
 
                  <ul class="dropdown-menu dropdown-menu-end py-0">
                      <li class="dropdown-menu-header border-bottom">
                          <div class="dropdown-header d-flex align-items-center py-3">
-                             <h5 class="text-body mb-0 me-auto">الاشعارات</h5>
-                             <a href="javascript:void(0)" class="dropdown-notifications-all text-body"
-                                 data-bs-toggle="tooltip" data-bs-placement="top" title="Mark all as read">
-                                 <i class="ti ti-mail-opened fs-4"></i>
-                             </a>
+                             <h5 class="text-body mb-0 me-auto">الإشعارات</h5>
+                             @if ($navUnreadCount > 0)
+                                 <form action="{{ route('admin.notifications.read-all') }}" method="POST" class="d-inline m-0">
+                                     @csrf
+                                     <button type="submit" class="btn btn-link p-0 dropdown-notifications-all text-body"
+                                         data-bs-toggle="tooltip" data-bs-placement="top" title="تحديد الكل كمقروء">
+                                         <i class="ti ti-mail-opened fs-4"></i>
+                                     </button>
+                                 </form>
+                             @endif
                          </div>
                      </li>
 
-
-                     <li class="dropdown-notifications-list scrollable-container" class="notification-body">
+                     <li class="dropdown-notifications-list scrollable-container notification-body">
                          <ul class="list-group list-group-flush" id="list_notifications">
-
-
-                             <li class="list-group item list-group-item-action dropdown-notifications-item">
-                                 <div class="d-flex">
-                                     <div class="flex-shrink-0 me-3">
-
-                                     </div>
-                                     <div class="flex-grow-1">
-
-                                         <h6 class="mb-1">انضمام متسخدم جديد</h6>
-                                         <p class="mb-0">انضم مستخدم جديد الى المنصة</p>
-
-                                         <small class="text-muted text-nowrap">2025-08-11
-                                             13:53:34</small>
-                                     </div>
-
-                                 </div>
-                             </li>
-
-
+                             @forelse ($navNotifications as $notif)
+                                 @php
+                                     $iconClass = match ($notif->type) {
+                                         'order' => 'ti-shopping-cart bg-label-primary',
+                                         'payment' => 'ti-credit-card bg-label-success',
+                                         'error' => 'ti-alert-triangle bg-label-danger',
+                                         default => 'ti-bell bg-label-info',
+                                     };
+                                 @endphp
+                                 <li class="list-group-item list-group-item-action dropdown-notifications-item {{ $notif->is_read ? 'marked-as-read' : '' }}">
+                                     <a href="{{ route('admin.notifications.read', $notif->id) }}" class="d-flex text-decoration-none text-body">
+                                         <div class="flex-shrink-0 me-3">
+                                             <div class="avatar">
+                                                 <span class="avatar-initial rounded-circle {{ $iconClass }}">
+                                                     <i class="ti {{ explode(' ', $iconClass)[0] }}"></i>
+                                                 </span>
+                                             </div>
+                                         </div>
+                                         <div class="flex-grow-1">
+                                             <h6 class="mb-1 {{ !$notif->is_read ? 'fw-bold' : '' }}">{{ $notif->title }}</h6>
+                                             <p class="mb-0 small text-muted">{{ \Illuminate\Support\Str::limit($notif->message, 80) }}</p>
+                                             <small class="text-muted text-nowrap">{{ $notif->created_at?->diffForHumans() }}</small>
+                                         </div>
+                                         @if (!$notif->is_read)
+                                             <div class="flex-shrink-0 dropdown-notifications-actions align-self-center">
+                                                 <span class="badge badge-dot bg-primary"></span>
+                                             </div>
+                                         @endif
+                                     </a>
+                                 </li>
+                             @empty
+                                 <li class="list-group-item text-center py-4 text-muted">
+                                     <i class="ti ti-bell-off ti-md d-block mb-1"></i>
+                                     لا توجد إشعارات حالياً
+                                 </li>
+                             @endforelse
                          </ul>
                      </li>
 
                      <li class="dropdown-menu-footer border-top">
-                         <a href="#"
+                         <a href="{{ route('admin.notifications.index') }}"
                              class="dropdown-item d-flex justify-content-center text-primary p-2 h-px-40 mb-1 align-items-center"
                              id="view-all-notifications">
-                             عرض المزيد من الاشعارات
+                             عرض جميع الإشعارات
                          </a>
                      </li>
                  </ul>

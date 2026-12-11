@@ -36,6 +36,7 @@ use App\Http\Controllers\Admin\SubscribeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\Admin\DiscountController;
+use App\Http\Controllers\Admin\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -563,6 +564,13 @@ Route::prefix('admin')->as('admin.')->middleware(['auth:admin', 'admin.active', 
         Route::post('/bulk/destroy', [ContactUsController::class, 'bulkDestroy'])->name('bulk-destroy');
     });
     Route::get('order/statistics', [OrderController::class, 'statistics'])->name('orders.statistics');
+
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
+        Route::get('/{notification}/read', [NotificationController::class, 'read'])->name('read');
+        Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('destroy');
+    });
 });
 
 // Visitor stats route (outside admin group)

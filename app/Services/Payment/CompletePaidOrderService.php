@@ -72,6 +72,14 @@ class CompletePaidOrderService
         $this->inventory->commitOrder($order);
         $this->coupons->consume($order);
 
+        $currency = $order->currency ?: config('commerce.base_currency', 'EGP');
+        \App\Services\AdminNotificationService::notifyAdmins(
+            'تم تأكيد الدفع للطلب #' . $order->order_number,
+            'تم سداد مبلغ ' . number_format((float) $order->total_amount, 2) . " {$currency} للطلب #{$order->order_number}",
+            'payment',
+            ['order_id' => $order->id, 'order_number' => $order->order_number, 'url' => route('admin.orders.show', $order->id)]
+        );
+
         // Local code fulfilment is lock-safe. Automatic products are delivered now;
         // manual products remain awaiting_manual until an administrator releases/adds a code.
         $localResult = $this->localSerials->fulfillOrder($order, false);

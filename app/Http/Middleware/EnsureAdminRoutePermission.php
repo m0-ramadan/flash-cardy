@@ -28,7 +28,7 @@ class EnsureAdminRoutePermission
         if (!$admin || $admin->isSuperAdmin()) return $next($request);
 
         $path = trim($request->path(), '/');
-        if ($path === 'admin/logout') return $next($request);
+        if ($path === 'admin/logout' || str_starts_with($path, 'admin/notifications')) return $next($request);
 
         $segments = explode('/', $path);
         if (($segments[0] ?? null) === 'admin') array_shift($segments);

@@ -178,6 +178,12 @@ class Like4AppFulfillmentService
                 'reference' => $reference,
                 'error_class' => $e::class,
             ]);
+            \App\Services\AdminNotificationService::notifyAdmins(
+                'مشكلة في تسليم الطلب #' . $order->order_number,
+                'فشل التسليم التلقائي عبر Like4App: ' . mb_substr($e->getMessage(), 0, 180),
+                'error',
+                ['order_id' => $order->id, 'order_number' => $order->order_number, 'url' => route('admin.orders.show', $order->id)]
+            );
             return ['success' => false, 'status' => Like4AppPurchase::STATUS_FAILED, 'reference' => $reference, 'error' => 'Like4App fulfillment failed'];
         }
     }
