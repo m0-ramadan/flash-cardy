@@ -45,8 +45,58 @@ class OrderCreationService {
   $this->localSerials->reserveOrder($order->fresh(['items.product']));
   $this->inventory->reserveOrder($order->fresh(['items.product']));
   $payment=PaymentTransaction::create(['order_id'=>$order->id,'payment_method_id'=>$method->id,'gateway'=>$method->key?:'manual','status'=>'initiating','original_amount'=>$order->total_amount,'original_currency'=>$order->currency?:config('commerce.base_currency','EGP'),'idempotency_key'=>'PAY-'.$order->id.'-1','metadata'=>['order_number'=>$order->order_number,'method_key'=>$method->key]]);
-  return [$order->fresh(['items.product','paymentTransactions']),$payment];
+  $freshOrder=$order->fresh(['items.product','paymentTransactions','user']);
+  DB::afterCommit(fn()=>$this->sendNewOrderEmails($freshOrder));
+  return [$freshOrder,$payment];
  },3); }
+
+ private function sendNewOrderEmails(Order $order): void
+ {
+  try {
+   $currency = $order->currency ?: config('commerce.base_currency', 'EGP');
+   $itemLines = $order->items->map(function ($it, $idx) use ($currency) {
+    $name = is_array($it->product?->name) ? ($it->product->name['ar'] ?? reset($it->product->name)) : ($it->product?->name ?? 'منتج');
+    return ($idx + 1) . ". {$name} × {$it->quantity} = " . number_format((float) $it->total_price, 2) . " {$currency}";
+   })->implode("\n");
+
+   $adminEmail = config('mail.admin_email', config('mail.from.address', 'info@flashicard.com'));
+   if ($adminEmail) {
+    $adminBody = "تم استلام طلب جديد على متجر FlashiCard:\n\n"
+     . "رقم الطلب: #{$order->order_number}\n"
+     . "اسم العميل: {$order->customer_name}\n"
+     . "البريد الإلكتروني: {$order->customer_email}\n"
+     . "رقم الهاتف: {$order->customer_phone}\n"
+     . "الإجمالي: " . number_format((float) $order->total_amount, 2) . " {$currency}\n"
+     . "الحالة: {$order->status}\n\n"
+     . "المنتجات:\n{$itemLines}\n\n"
+     . "رابط الطلب في الداشبورد:\n" . url('/admin/orders/' . $order->id);
+
+    \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\TransactionalMail(
+     "طلب جديد #{$order->order_number} - FlashiCard",
+     $adminBody
+    ));
+   }
+
+   $customerEmail = $order->customer_email ?: $order->user?->email;
+   if ($customerEmail && strtolower($customerEmail) !== strtolower((string) $adminEmail)) {
+    $customerBody = "مرحباً {$order->customer_name}،\n\n"
+     . "شكراً لطلبك من FlashiCard! تم استلام طلبك بنجاح.\n\n"
+     . "رقم الطلب: #{$order->order_number}\n"
+     . "الإجمالي: " . number_format((float) $order->total_amount, 2) . " {$currency}\n\n"
+     . "المنتجات:\n{$itemLines}\n\n"
+     . "يمكنك متابعة حالة طلبك والأكواد في أي وقت من صفحة \"طلباتي\" في حسابك.";
+
+    \Illuminate\Support\Facades\Mail::to($customerEmail)->send(new \App\Mail\TransactionalMail(
+     "تأكيد استلام طلبك #{$order->order_number} - FlashiCard",
+     $customerBody
+    ));
+   }
+  } catch (\Throwable $e) {
+   \Illuminate\Support\Facades\Log::warning('Failed to send new order emails: ' . $e->getMessage(), [
+    'order_id' => $order->id,
+   ]);
+  }
+ }
  private function address(Request $request,int $userId): ?UserAddress {$id=$request->input('shipping_address_id',$request->input('address_id'));if($id)return UserAddress::where('user_id',$userId)->whereKey($id)->firstOrFail();return UserAddress::where('user_id',$userId)->where('is_default',true)->orderByDesc('id')->first();}
  private function addressSnapshot(UserAddress $a): array {return ['id'=>$a->id,'first_name'=>$a->first_name,'last_name'=>$a->last_name,'phone'=>$a->phone,'city'=>$a->city,'area'=>$a->area,'building'=>$a->building,'floor'=>$a->floor,'apartment_number'=>$a->apartment_number,'address_details'=>$a->address_details,'label'=>$a->label,'latitude'=>$a->latitude,'longitude'=>$a->longitude];}
  private function number(): string {return 'ORD-'.now()->format('Y').'-'.strtoupper(Str::random(12));}

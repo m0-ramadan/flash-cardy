@@ -108,9 +108,11 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => env('MAIL_FROM_ADDRESS', 'info@flashicard.com'),
+        'name' => env('MAIL_FROM_NAME', 'FlashiCard'),
     ],
+
+    'admin_email' => env('ADMIN_NOTIFICATION_EMAIL', env('MAIL_FROM_ADDRESS', 'info@flashicard.com')),
 
     /*
     |--------------------------------------------------------------------------
