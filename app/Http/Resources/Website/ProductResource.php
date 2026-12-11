@@ -15,10 +15,16 @@ class ProductResource extends JsonResource
         $converter = app(\App\Services\Currency\CurrencyConversionService::class);
         $currencyInfo = $converter->resolveForRequest($request);
         $baseEgpPrice = is_numeric($this->price) ? (float) $this->price : 0.0;
+        $finalEgpPrice = is_numeric($this->final_price) ? (float) $this->final_price : $baseEgpPrice;
+        $hasDiscount = $baseEgpPrice > 0 && $finalEgpPrice < $baseEgpPrice;
         $convertedPrice = $converter->convert($baseEgpPrice, $currencyInfo);
+        $convertedFinalPrice = $converter->convert($finalEgpPrice, $currencyInfo);
         $formattedPrice = $baseEgpPrice > 0
             ? $converter->format($convertedPrice, $currencyInfo)
             : $this->resolvedPriceText($locale);
+        $formattedFinalPrice = $baseEgpPrice > 0
+            ? $converter->format($convertedFinalPrice, $currencyInfo)
+            : $formattedPrice;
 
         return [
             // ================== Basic Info ==================
@@ -28,11 +34,11 @@ class ProductResource extends JsonResource
             'description'       => $this->getTranslation('description', $locale),
             'price'             => $convertedPrice . $currencyInfo['code'],
             'price_text'        => $formattedPrice,
-            'final_price'       => $formattedPrice,
+            'final_price'       => $formattedFinalPrice,
             'currency'          => $currencyInfo['code'],
             'base_price_egp'    => $baseEgpPrice,
-            // 'has_discount'      => (bool) $this->has_discount,
-            'has_discount'      => (bool)0,
+            'final_price_egp'   => $finalEgpPrice,
+            'has_discount'      => $hasDiscount,
             'includes_tax'      => (bool) $this->includes_tax,
             'includes_shipping' => (bool) $this->includes_shipping,
             'stock'             => (int) $this->stock,

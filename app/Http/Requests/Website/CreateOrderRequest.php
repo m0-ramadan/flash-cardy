@@ -12,6 +12,7 @@ class CreateOrderRequest extends FormRequest
     private const SUPPORTED_PAYMENT_KEYS = [
         'paymob',
         'nowpayments',
+        'wallet',
         'cash',
         'cod',
         'bank_transfer',
@@ -49,7 +50,7 @@ class CreateOrderRequest extends FormRequest
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
 
             // وسائل الدفع المتاحة
-            'payment_method' => 'required|exists:payment_methods,id',
+            'payment_method' => 'required',
             'pay_currency' => 'nullable|string|max:20',
 
             'notes' => 'nullable|string|max:1000',
@@ -73,6 +74,10 @@ class CreateOrderRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                if (strtolower(trim((string) $this->input('payment_method'))) === 'wallet') {
+                    return;
+                }
+
                 $paymentMethod = PaymentMethod::query()
                     ->whereKey($this->integer('payment_method'))
                     ->first();
