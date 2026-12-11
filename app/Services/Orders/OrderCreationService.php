@@ -11,10 +11,10 @@ class OrderCreationService {
    $rateCfg=$product->getOrderRateLimit();
    if(($rateCfg['limit']??0)>0){
     $since=match($rateCfg['window']??'hour'){'minute'=>now()->subMinute(),'day'=>now()->subDay(),default=>now()->subHour()};
-    $recentCount=OrderItem::where('product_id',$product->id)->whereHas('order',fn($q)=>$q->where('created_at','>=',$since)->where('status','!=','cancelled'))->count();
-    if($recentCount>=$rateCfg['limit']){
+    $recentQty=(int)OrderItem::where('product_id',$product->id)->whereHas('order',fn($q)=>$q->where(fn($w)=>$w->where('paid_at','>=',$since)->orWhere(fn($w2)=>$w2->whereNull('paid_at')->where('created_at','>=',$since)))->where(fn($p)=>$p->where('status_payment','paid')->orWhere('payment_state','paid'))->whereNotIn('status',['cancelled','refunded']))->sum('quantity');
+    if(($recentQty+(int)$item->quantity)>$rateCfg['limit']){
      $wLabel=match($rateCfg['window']??'hour'){'minute'=>'في الدقيقة','day'=>'في اليوم',default=>'في الساعة'};
-     throw new \RuntimeException("تم الوصول للحد الأقصى للطلبات على هذا المنتج ({$rateCfg['limit']} طلب {$wLabel}). يرجى المحاولة لاحقاً.");
+     throw new \RuntimeException("تم الوصول للحد الأقصى للطلبات على هذا المنتج ({$rateCfg['limit']} وحدة {$wLabel}). يرجى المحاولة لاحقاً.");
     }
    }
    $price=$this->pricing->calculate($product,(array)$item->customization_snapshot,(int)$item->quantity);$subtotal+= (float)$price['line_total'];$prepared[]=[$item,$product,$price];
