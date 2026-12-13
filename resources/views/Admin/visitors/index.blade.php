@@ -301,19 +301,6 @@
                 const labels = @json($chartLabels);
                 const counts = @json($chartCounts);
 
-                @if ($visitors->hasPages())
-                    <
-                    div class =
-                    "card-footer border-top d-flex flex-wrap justify-content-between align-items-center gap-2 py-3" >
-                    <
-                    small class = "text-muted" >
-                    عرض {{ $visitors->firstItem() }} إلى {{ $visitors->lastItem() }} من أصل {{ number_format($visitors->total()) }} زيارة
-                        < /small> <
-                        div > {{ $visitors->links() }} < /div> <
-                        /div>
-                @endif <
-                /div> <
-                /div>
                 const chartEl = document.querySelector('#visitsTrendChart');
                 if (chartEl && labels.length) {
                     const chart = new ApexCharts(chartEl, {
