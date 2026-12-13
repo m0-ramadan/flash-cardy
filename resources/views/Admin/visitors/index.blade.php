@@ -219,30 +219,21 @@
                                             <h6 class="mb-0 fw-bold"><i class="ti ti-browser me-1"></i> أكثر المتصفحات
                                                 استخداماً</h6>
                                         </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label" for="country">الدولة</label>
-                                            <select class="form-select" id="country" name="country">
-                                                <option value="">الكل</option>
-                                                @foreach ($countries as $c)
-                                                    <option value="{{ $c }}" @selected(request('country') === $c)>
-                                                        {{ $c }}</option>
-                                                @endforeach
-                                            </select>
-                                            <div class="card-body pt-0">
-                                                <ul class="list-group list-group-flush">
-                                                    @forelse ($topBrowsers as $item)
-                                                        <li
-                                                            class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                                            <span>{{ $item->browser }}</span>
-                                                            <span
-                                                                class="badge bg-label-secondary">{{ number_format($item->total) }}</span>
-                                                        </li>
-                                                    @empty
-                                                        <li class="list-group-item text-muted text-center px-0">لا توجد
-                                                            بيانات</li>
-                                                    @endforelse
-                                                </ul>
-                                            </div>
+                                        <div class="card-body pt-0">
+                                            <ul class="list-group list-group-flush">
+                                                @forelse ($topBrowsers as $item)
+                                                    <li
+                                                        class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                        <span>{{ $item->browser }}</span>
+                                                        <span
+                                                            class="badge bg-label-secondary">{{ number_format($item->total) }}</span>
+                                                    </li>
+                                                @empty
+                                                    <li class="list-group-item text-muted text-center px-0">لا توجد
+                                                        بيانات</li>
+                                                @endforelse
+                                            </ul>
+                                        </div>
                                             <div class="col-md-2">
                                                 <label class="form-label" for="device_type">الجهاز</label>
                                                 <select class="form-select" id="device_type" name="device_type">
