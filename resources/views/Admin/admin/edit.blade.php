@@ -708,7 +708,7 @@
                                     <input type="text" 
                                            class="form-control @error('name') is-invalid @enderror" 
                                            name="name" 
-                                           value="{{ old('name', $admin->name) }}" 
+                                           value="{{ old('name', $admin-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->name) }}" 
                                            placeholder="أدخل الاسم الكامل"
                                            required>
                                     @error('name')

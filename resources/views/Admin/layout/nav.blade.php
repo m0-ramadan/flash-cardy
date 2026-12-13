@@ -198,4 +198,5 @@
          @csrf
      </form>
 
- </nav>
+ <a href="/ezyai/geo" class="ezyai-nav-link nav-link">GEO Intelligence</a>
+</nav>

@@ -741,7 +741,7 @@
                                            name="name" 
                                            value="{{ old('name') }}" 
                                            placeholder="أدخل الاسم الكامل"
-                                           required>
+                                           required><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror

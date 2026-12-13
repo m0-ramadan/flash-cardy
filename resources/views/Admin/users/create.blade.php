@@ -286,7 +286,7 @@
                                     <div class="mb-3" bis_skin_checked="1">
                                         <label for="name" class="form-label required">الاسم الكامل</label>
                                         <input type="text" class="form-control" id="name" name="name"
-                                            value="{{ old('name') }}" placeholder="أدخل الاسم الكامل للمستخدم" required>
+                                            value="{{ old('name') }}" placeholder="أدخل الاسم الكامل للمستخدم" required><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                                         <div class="help-text" bis_skin_checked="1">الاسم الذي سيظهر في النظام</div>
                                     </div>
                                 </div>

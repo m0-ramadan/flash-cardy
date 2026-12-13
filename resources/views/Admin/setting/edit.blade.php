@@ -243,7 +243,7 @@
     <div class="col-md-12">
         <label class="mr-sm-2" for="validationCustom04" class="form-label" style="font-family: 'Cairo', sans-serif;">meta description</label>
         <textarea class="form-control  @error('meta_description') is-invalid fparsley-error parsley-error @enderror"
-            name="meta_description" id="exampleFormControlTextarea4" rows="3">{{ $setting->meta_description }}</textarea>
+            name="meta_description" id="exampleFormControlTextarea4" rows="3"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="meta_description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ $setting->meta_description }}</textarea>
         @error('meta_description')
             <span class="invalid-feedback text-black font-weight-bold text-capitalize mt-2" role="alert">
                 <p>{{ $message }}</p>

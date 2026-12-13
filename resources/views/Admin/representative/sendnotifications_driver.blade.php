@@ -21,7 +21,7 @@
                             <label class="mr-sm-2" for="title" style="font-family: 'Cairo', sans-serif;">عنوان
                                 الإشعار</label>
                             <input class="form-control @error('title') is-invalid @enderror" name="title" id="title"
-                                type="text" placeholder="عنوان الإشعار" value="{{ old('title') }}">
+                                type="text" placeholder="عنوان الإشعار" value="{{ old('title') }}"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="title">✨ AI</button><!-- EZYAI:FIELD:END -->
                             @error('title')
                             <span class="invalid-feedback text-black font-weight-bold text-capitalize mt-2"
                                 role="alert">
@@ -33,7 +33,7 @@
                             <label class="mr-sm-2" for="content" style="font-family: 'Cairo', sans-serif;">محتوى
                                 الإشعار</label>
                             <textarea class="form-control @error('content') is-invalid @enderror" name="content"
-                                id="content" rows="4" placeholder="محتوى الإشعار">{{ old('content') }}</textarea>
+                                id="content" rows="4" placeholder="محتوى الإشعار"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="content">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('content') }}</textarea>
                             @error('content')
                             <span class="invalid-feedback text-black font-weight-bold text-capitalize mt-2"
                                 role="alert">

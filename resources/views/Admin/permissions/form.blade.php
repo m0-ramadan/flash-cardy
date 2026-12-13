@@ -258,7 +258,7 @@
                                     <div class="form-group" bis_skin_checked="1">
                                         <label class="form-label">الوصف</label>
                                         <textarea name="description" class="form-control @error('description') is-invalid @enderror" rows="3"
-                                            placeholder="وصف مختصر للصلاحية">{{ old('description', $permission->description ?? '') }}</textarea>
+                                            placeholder="وصف مختصر للصلاحية"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('description', $permission->description ?? '') }}</textarea>
                                         <div class="form-text" bis_skin_checked="1">
                                             وصف مختصر يوضح وظيفة الصلاحية
                                         </div>

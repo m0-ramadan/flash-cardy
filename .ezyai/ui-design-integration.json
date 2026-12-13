@@ -1,0 +1,24 @@
+{
+  "css_framework": "custom-css",
+  "icon_library": "none-detected",
+  "supports_dark_mode": true,
+  "supports_rtl": true,
+  "existing_settings_pages": [
+    "resources/views/Admin/settings/communication-settings.blade.php",
+    "resources/views/Admin/settings/file-manager.blade.php",
+    "resources/views/Admin/settings/general-settings.blade.php",
+    "resources/views/Admin/settings/index.blade.php",
+    "resources/views/Admin/settings/smtp-settings.blade.php"
+  ],
+  "strategy": "extend_existing_settings",
+  "evidence": [
+    {
+      "property": "rtl_support",
+      "file": "resources/views/Admin/auth/forgot-password.blade.php"
+    },
+    {
+      "property": "dark_mode",
+      "file": "resources/views/Admin/category/show.blade.php"
+    }
+  ]
+}

@@ -121,6 +121,11 @@
             };
         }
     </script>
+
+{{-- EZYAI:COPILOT_INCLUDE --}}
+@if(auth('admin')->check() || auth()->check())
+@include('ezyai.copilot-widget')
+@endif
 </body>
 
 </html>

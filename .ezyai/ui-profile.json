@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T06:52:50.297Z",
+  "framework": "laravel",
+  "layout_adapter": "Admin.layout.master",
+  "design_system": "bootstrap-vuexy",
+  "theme_strategy": "bootstrap-dark-aware",
+  "localization_adapter": "host-rtl-default-ar",
+  "default_locale": "ar",
+  "supported_locales": [
+    "ar",
+    "en"
+  ],
+  "locale_condition_php": "(session('locale') !== 'en' && request('lang') !== 'en')",
+  "components": {
+    "container": "container-xxl flex-grow-1 container-p-y",
+    "card": "card mb-4",
+    "card_header": "card-header d-flex justify-content-between align-items-center flex-wrap gap-2",
+    "card_body": "card-body",
+    "input": "form-control",
+    "btn_primary": "btn btn-primary",
+    "btn_secondary": "btn btn-outline-secondary",
+    "btn_success": "btn btn-success",
+    "btn_danger": "btn btn-outline-danger",
+    "badge_info": "badge bg-label-primary bg-primary-subtle text-primary"
+  }
+}

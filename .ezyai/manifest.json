@@ -1,0 +1,429 @@
+{
+  "version": "1.0.0-rc.43",
+  "transaction_status": "COMMITTED",
+  "installed_at": "2026-12-13T06:52:50.577Z",
+  "framework": "laravel",
+  "project_profile": {
+    "project_type": "ecommerce",
+    "framework": "laravel",
+    "next_app_base": null,
+    "has_database": true,
+    "has_orders_products": true,
+    "has_admin_dashboard": true,
+    "applicable_features": [
+      "project-intelligence",
+      "semantic-rag",
+      "continuous-learning",
+      "developer-seo-audit",
+      "autonomous-coding-agent",
+      "safe-deployment-planning",
+      "native-ai-settings",
+      "admin-ai-writing",
+      "sales-reports",
+      "advanced-bi"
+    ],
+    "excluded_features": []
+  },
+  "files_created": [
+    {
+      "path": ".env.ezyai.example",
+      "sha256": "be2e4e716ee94798b1bcb18514fabf2abb8dc4946bb793aab3e1746548b83581"
+    },
+    {
+      "path": "app/Http/Controllers/EzyAiSettingsController.php",
+      "sha256": "24fe98fca34ead841125bda71b2b991f92286eb4e8b39da2b6146fb33fa9fb12"
+    },
+    {
+      "path": "app/ezyai/settings/page.tsx",
+      "sha256": "58885f90ee6db05b9da02d8fe7b9ea9e69182df3788cc4c57c74e2d97c9aa50a"
+    },
+    {
+      "path": "resources/views/ezyai/settings.blade.php",
+      "sha256": "a08c011bcb184bd17e5a5a9072b9d8af012e54620edc82d621f88452da83ddad"
+    },
+    {
+      "path": "app/Http/Controllers/EzyAiCopilotController.php",
+      "sha256": "7284309f7d4eb51674d880f6a64a3e661652e00688da7bde8c3d85f4172e8d25"
+    },
+    {
+      "path": "resources/views/ezyai/assistant.blade.php",
+      "sha256": "8785a36b1dcaba6991b0acdc529d4cdb903950e19d6e2839b4bd6d0809176cfe"
+    },
+    {
+      "path": "resources/views/ezyai/copilot-widget.blade.php",
+      "sha256": "e455c6a9b138cb5d016cb9bfffc8de05d63cf3caac8bfd6da09f1f9ec025dd9d"
+    },
+    {
+      "path": "resources/views/ezyai/sales-reports.blade.php",
+      "sha256": "308779a3949b4ef44e27456805885ae0ba2f1d827a23b6d282c36a890a4db098"
+    },
+    {
+      "path": "resources/views/ezyai/modules.blade.php",
+      "sha256": "4e3f1ae5e922ec7f0494f380bde5d8d33664fd3011c4081979a1aa803c21b9f0"
+    },
+    {
+      "path": "resources/views/ezyai/updates.blade.php",
+      "sha256": "a7fb741d502f874e8025aa9bc3309dc84f65f749e46c702c7b1f31f0d03c7494"
+    },
+    {
+      "path": "app/Http/Controllers/CustomerAiSalesReportController.php",
+      "sha256": "10835da27ce42ebb617defe71790884d013d3b8082a3317ce196ce1d7bbd80cb"
+    },
+    {
+      "path": "config/ezygeo.php",
+      "sha256": "f913d1cf576647e9d3b76ea95c562b9ed78bf3e905262d123f0c78ebac53a5a6"
+    },
+    {
+      "path": "app/Http/Controllers/EzyGeoController.php",
+      "sha256": "475b5705467337a27aeed009a7db1d66dcfdd43b84191e12cf1f3714ef0943a8"
+    },
+    {
+      "path": "resources/views/ezyai/geo.blade.php",
+      "sha256": "3391f888bc94223e177ec4cba9c1c747621b41cbdd75088c4c430f85b526610a"
+    }
+  ],
+  "files_modified": [
+    {
+      "path": "routes/web.php",
+      "reason": "register_laravel_routes",
+      "original_sha256": "d40a7d5a4961554da290ea763c933331d7c680d06d4375fb238e13a8fad5130d",
+      "installed_sha256": "d14baa029d2d2283f8e6fc28dfbcc100d366b2421f61ebd572e3dc1eafb0e223",
+      "backup_rel": ".ezyai/originals/routes__web.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/admin/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "d84f9ed16960719a298cbd9ff4fb81c926b65357833d0f56a8b413b2d0e092a0",
+      "installed_sha256": "9555e10c92b60cc35938bd65871fe244a87e940dae9257fd618eb69a14adf006",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__admin__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/admin/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "674f680e089e2db4f595be8d7b16571b65f11da637c78a50cc5572e14130614c",
+      "installed_sha256": "ee2028181a46776ba88a2718f3b65727758ed506f34f8c3ad8e3d34cd42e9749",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__admin__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/admin/show.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "adc9818d8bee5a82f9d13ae0d2291c3903ec75e86c9d152eb8b804318e679939",
+      "installed_sha256": "34d1b9188125cbaadf51d9254a0dd85f1122bce5619a911a82d62c5c376c53cd",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__admin__show.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/ads/index.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "ec9b61c9549c601588d071e5fdd728be59e8e288bea60fa8f064c8137e388036",
+      "installed_sha256": "3a55ade98271887c0c9545e1f52d11a7923abfc5c3861b382d41f69a8d8d68f5",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__ads__index.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/banners/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "84494491ae74a0a4c0e95e03fe53511c29b290c2037cf2b1358bb649ceb67462",
+      "installed_sha256": "8be8687491351264b45c7180205ef6737ea3fd7f780efc841e5079b236810703",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__banners__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/banners/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "d5fe60469a9e12ef393caf346889f8117bafc0f701500fd802aa1d6b84dfc88c",
+      "installed_sha256": "18b8385339acf794245fdab20247fe9ce4631234818e29fa6ca2a005af7645b7",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__banners__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/clients/sendnotification.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "0e936da128c0ef1867cd186711d68a3b8a9f69fa0d8f23374aaea73444c6b617",
+      "installed_sha256": "84c5a1ec28cd1748cdbf639aeeb546a3eff8865f29dc671eb30fdd5011decfdb",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__clients__sendnotification.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/clients/sendnotifications.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "f4ce34cd337362a58789cd790427a88e1a78b4390a0968e8a45364202771a54c",
+      "installed_sha256": "e6b3db870d65d71e1b7eb73c4f3dd5c90f7b86996798d03769f89e5c2304314c",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__clients__sendnotifications.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/coupons/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "70b3bda7796fb561bf64ac94e5d86491f558c3fc3ad03b88ee83776e7b54ec7e",
+      "installed_sha256": "12b9d0c10843152718f1341c6218c70c1dd85400b270ee65eb916d687d014772",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__coupons__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/coupons/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "b2db9a6e138ec2932c10405ec1c0a801b130aabaa712477bf7e43f008aaaeace",
+      "installed_sha256": "49a373cde6324d80b6b12c17dea61f37bed356ce35412d5aa686a550525a6772",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__coupons__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/languages/index.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "5c136201b8b4980256a0c0e7efb4748ec2c70b9f5def4659b788be200fd2e01a",
+      "installed_sha256": "1b72824b1c2b2dcc69b5ea3611705d13cf7362606d2e90b24fcdd5258def6359",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__languages__index.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/layout/master.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "5840cede8b87b1db35da2055bfffc797abd1aa7659fddd2ad9ff0aaf6b817d95",
+      "installed_sha256": "c4230c57a09791b9c7f06965c22b3fb81eec8a2ce4744742096830d728753fc1",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__layout__master.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/layout/sidebar.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "ab6c10c53319f7cf4ebbc71e526d50d5cc637cf9582eedc57f24e86f9b40f4b4",
+      "installed_sha256": "e59bc18747ff4dd36db9e2cfc3c5cdcdf230b683f16f2a65ff38f7fa7739f554",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__layout__sidebar.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/package/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "1e89595e18243ac3691439ddcf1168e0f0bcdb8768c4352cc00afe08abcb6c8c",
+      "installed_sha256": "0fc110fd6711cd750e88a16b0fdcc5b49f808712f9ea2e2268c2333cbbc77e59",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__package__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/package/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "b01cae58492a63ff8297f20bfc6384b2b58bf1007efa6c4834afcfffd7c50e54",
+      "installed_sha256": "74d5743f3416625b4d747abf61afae175836b3715a5c8cae7755ac45fca1ad1d",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__package__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/payment-methods/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "ac24167f96d5bb31b812e53bb0d0ec91f828070ad9c331baa8aeeb98b82d56d5",
+      "installed_sha256": "0eee0f941000ad467121986310fe511181363250adb58868ba830c7370d3e5c6",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__payment-methods__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/payment-methods/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "5157b8afc29c011c89d1b1bcf6836421fd96d540bfafc8bd73f07c39d14c3720",
+      "installed_sha256": "5de014053fb629ea1ef7c565d05632ba845f6c5515b238646eeaa2379b17af01",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__payment-methods__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/permissions/form.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "45d9c0dfba8668becc169b04e5c708f4879d424e6bf0fff5a58cae586fb31db7",
+      "installed_sha256": "5aaac3d6642c43c670adf3afa3338fd8dcece73330b1c02f9b3c1fe371957c5d",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__permissions__form.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/representative/sendnotifications.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "cd3750e31f7c78e31a4f468cf50aacc01fe5987089526beffa69797dc9980abf",
+      "installed_sha256": "86a420cf36757c4ce54fd8ff02ec954bf3e2302d8136ddf27224f0294f708f1e",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__representative__sendnotifications.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/representative/sendnotifications_driver.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "0fc00d0f0f63ed8857c306ad4de0a85ac14068cddcc68e833ea98aa9b5db3ee2",
+      "installed_sha256": "139b43ff9ea21dfc012b07ad01a934745bc86bead08cf87058d85886b1c1063d",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__representative__sendnotifications_driver.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/roles/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "e7968a5875d370fd4fb6a9b8deeb7c631dd493d6d7e684c7a500462b18c11603",
+      "installed_sha256": "24cb056844db99802c80307baf6658c59dd59dda57731ee3bfcada4408e72014",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__roles__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/roles/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "a23b07f716762ab22dc9854ba1e9e5af99b0a8540cb6d3863edc57a04efb8146",
+      "installed_sha256": "0722ecef7ac75964be0ca1d635a042f9f25f9e5bb8b6c3d7fe38540d1f1812f3",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__roles__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/setting/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "74d9627bb77d7294afa7cc5e3277e9da88ec9cc1f6fb11e6aa8bc16e04a856a3",
+      "installed_sha256": "7c54c8b5f0e53a0fb882b3064a3d0374c6d00762c6ee40e6a33ead3d99aaa353",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__setting__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/static-pages/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "8ddfc0d11012a5d83def1be3f14e29f2c45f4eba264e292756b58cf5e6dc5d58",
+      "installed_sha256": "6d03db978a79cec3eaff3f5ff361aa43c6e3b6e2de2b2aa52e1130e083920678",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__static-pages__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/static-pages/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "6b8f82f20ab5a7fea23b12a0617fe54665c52aaef1d01ae46e582d3b16470a78",
+      "installed_sha256": "7a6e655f1969cccce493749fa5b9d8252a6bb5e690b73672b66a74e901e8c902",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__static-pages__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/users/create.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "43edfb70a59602a84cb3d1ddc448aba9114e45bcc1a1c092b3a10b0c963837b1",
+      "installed_sha256": "8a8772994d2a060b5bb9c70ed9c51ee9023814d1b5449c70d69727059b6355c4",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__users__create.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/users/edit.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "679dd31f0a4933c3067c22c82e23ca81b1f392e206dd58ae7ac68a4a13be014f",
+      "installed_sha256": "ed75850b20cb1eb43585384ac1f0dd6746f9c6b6a6669f9c38437f9e1cf4aed8",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__users__edit.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/users/index.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "d03f2587d90b8ced790cff4cb3fc74a013cb69d8bcdbafd1b1db3f908f890b03",
+      "installed_sha256": "7fb6b93aee67d011c27a4bc22132632109fede0d21c4e77c3f98747fb315c479",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__users__index.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/users/show.blade.php",
+      "reason": "integrate_blade_ui",
+      "original_sha256": "80b26176a4d31edd33dc8f44382727190bae5f1a7aeaffb960a6f2e8b9265156",
+      "installed_sha256": "ce88587eedbf75447621bd4a2b9d77bd181e618c6924f283bc42b1ed3bb1c6c8",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__users__show.blade.php.orig"
+    },
+    {
+      "path": "resources/views/Admin/layout/nav.blade.php",
+      "reason": "geo_integration",
+      "original_sha256": "dc338052dea37ed7d38bc605575e455d2bfc79b9ddebc374bc4fc56315873261",
+      "installed_sha256": "39144627cafdb3170bd23902806316fc172e124b5cb3a3f77d344986c85e0ab9",
+      "backup_rel": ".ezyai/originals/resources__views__Admin__layout__nav.blade.php.orig"
+    }
+  ],
+  "auto_integration_summary": {
+    "routes_registered": 1,
+    "sidebars_integrated": 1,
+    "forms_integrated": 27,
+    "fields_enhanced": 45,
+    "unsupported_notes": []
+  },
+  "native_modules": {
+    "ai_settings": {
+      "installed": true,
+      "design": {
+        "css_framework": "custom-css",
+        "icon_library": "none-detected",
+        "supports_dark_mode": true,
+        "supports_rtl": true,
+        "existing_settings_pages": [
+          "resources/views/Admin/settings/communication-settings.blade.php",
+          "resources/views/Admin/settings/file-manager.blade.php",
+          "resources/views/Admin/settings/general-settings.blade.php",
+          "resources/views/Admin/settings/index.blade.php",
+          "resources/views/Admin/settings/smtp-settings.blade.php"
+        ],
+        "strategy": "extend_existing_settings",
+        "evidence": [
+          {
+            "property": "rtl_support",
+            "file": "resources/views/Admin/auth/forgot-password.blade.php"
+          },
+          {
+            "property": "dark_mode",
+            "file": "resources/views/Admin/category/show.blade.php"
+          }
+        ]
+      },
+      "files_created": [
+        "app/Http/Controllers/EzyAiSettingsController.php",
+        "app/ezyai/settings/page.tsx",
+        "resources/views/ezyai/settings.blade.php",
+        "resources/views/ezyai/settings.blade.php"
+      ]
+    },
+    "ai_writing": {
+      "installed": true,
+      "forms_summary": {
+        "eligible": 201,
+        "excluded": 61
+      },
+      "files_created": []
+    },
+    "dashboard_copilot": {
+      "installed": true,
+      "permission_modes": [
+        "READ_ONLY",
+        "APPROVAL_REQUIRED",
+        "CONTROLLED_AUTOMATION"
+      ],
+      "tool_registry_count": 8,
+      "files_created": [
+        "app/Http/Controllers/EzyAiCopilotController.php",
+        "resources/views/ezyai/assistant.blade.php",
+        "resources/views/ezyai/copilot-widget.blade.php",
+        "resources/views/ezyai/settings.blade.php",
+        "resources/views/ezyai/sales-reports.blade.php",
+        "resources/views/ezyai/modules.blade.php",
+        "resources/views/ezyai/updates.blade.php"
+      ]
+    },
+    "sales_reports": {
+      "installed": true,
+      "schema": {
+        "detected_tables": {
+          "orders": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "order_items": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "products": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "categories": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "refunds": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "inventory": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "branches": "_database_reference/flashcardy_provided_2026-09-05.sql",
+          "payments": "app/Http/Controllers/Admin/NotificationController.php",
+          "customers": "app/Http/Controllers/Admin/ReportController.php"
+        },
+        "sales_reports_supported": true,
+        "available_metrics": [
+          "gross_sales",
+          "net_sales",
+          "refunds",
+          "order_count",
+          "average_order_value"
+        ],
+        "unavailable_metrics": [
+          "operating_expenses (missing table)",
+          "net_profit (missing expenses/COGS)"
+        ]
+      },
+      "files_created": [
+        "app/Http/Controllers/CustomerAiSalesReportController.php"
+      ]
+    },
+    "geo": {
+      "files_created": [
+        "config/ezygeo.php",
+        "app/Http/Controllers/EzyGeoController.php",
+        "resources/views/ezyai/geo.blade.php"
+      ],
+      "page": "/ezyai/geo",
+      "access": "admin"
+    }
+  },
+  "updated_at": "2026-12-13T07:26:45+00:00",
+  "last_backup_id": "backup-20261213_072645",
+  "recovered_in_place_at": "2026-12-13T07:51:30.069Z",
+  "managed_checksums": {
+    "app/Http/Controllers/EzyGeoController.php": "01fcbc626ad378ac0a3da99b1b949e816a78c4d557ad7bcf1c6e417f951a4054",
+    "app/Http/Controllers/EzyAiCopilotController.php": "6e58b8b61bb3b840bf76887782a4f2c231f9d7509328ed9979bb7223bb6597fe",
+    "resources/views/ezyai/geo.blade.php": "a39cb2cd6bacdf295e8ff91e3cf4d18b85c9281d5c9008cd035e54cc11b125ca",
+    "resources/views/ezyai/updates.blade.php": "a7fb741d502f874e8025aa9bc3309dc84f65f749e46c702c7b1f31f0d03c7494",
+    "resources/views/ezyai/modules.blade.php": "4e3f1ae5e922ec7f0494f380bde5d8d33664fd3011c4081979a1aa803c21b9f0",
+    "resources/views/ezyai/assistant.blade.php": "8785a36b1dcaba6991b0acdc529d4cdb903950e19d6e2839b4bd6d0809176cfe",
+    "resources/views/ezyai/sales-reports.blade.php": "42bdea22bd8d928036e29fced0910cbf52521256b33d38aa7b181a666a5d3b46",
+    "resources/views/ezyai/settings.blade.php": "a08c011bcb184bd17e5a5a9072b9d8af012e54620edc82d621f88452da83ddad",
+    "resources/views/ezyai/copilot-widget.blade.php": "e455c6a9b138cb5d016cb9bfffc8de05d63cf3caac8bfd6da09f1f9ec025dd9d",
+    "resources/views/ezyai/smart-autofill.blade.php": "56a1d6dbb151f2ea3553c03c65ee0823edf2907ff96eaf49f9f12ade0e0e8cf4",
+    "public/vendor/ezyai/ezycode-robot.png": "0f88a47542d351b1c463a0be2868968e6db4829f2d9dc4fd9faa1456fd800575",
+    "database/migrations/2026_12_13_000001_create_ezyai_geo_tables.php": "dc3397d30a8e0205f09f441ff5366034468137789722829f576fe5e1b9cedcf0"
+  }
+}

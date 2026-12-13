@@ -586,7 +586,7 @@
                                 <div class="mb-4">
                                     <label for="name" class="form-label required">اسم وسيلة الدفع</label>
                                     <input type="text" class="form-control" id="name" name="name"
-                                        value="{{ old('name', $paymentMethod->name) }}" required>
+                                        value="{{ old('name', $paymentMethod-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->name) }}" required>
                                     <div class="help-text">الاسم الذي سيظهر للعملاء</div>
                                 </div>
 

@@ -205,7 +205,7 @@
                                         <label class="form-label">اسم الرتبة (إنجليزي) *</label>
                                         <input type="text" name="name"
                                             class="form-control @error('name') is-invalid @enderror"
-                                            value="{{ old('name') }}" placeholder="مثال: content_manager" required>
+                                            value="{{ old('name') }}" placeholder="مثال: content_manager" required><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                                         <div class="form-text" bis_skin_checked="1">
                                             استخدم أحرف صغيرة وشرطات سفلية فقط، مثال: content_manager
                                         </div>
@@ -227,7 +227,7 @@
                                     <div class="form-group" bis_skin_checked="1">
                                         <label class="form-label">الوصف</label>
                                         <textarea name="description" class="form-control @error('description') is-invalid @enderror" rows="3"
-                                            placeholder="وصف مختصر للرتبة">{{ old('description') }}</textarea>
+                                            placeholder="وصف مختصر للرتبة"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('description') }}</textarea>
                                         @error('description')
                                             <div class="error-message">{{ $message }}</div>
                                         @enderror

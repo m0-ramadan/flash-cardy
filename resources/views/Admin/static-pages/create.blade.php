@@ -651,7 +651,7 @@
                                                 <input type="text"
                                                     class="form-control @error('title') is-invalid @enderror"
                                                     id="title" name="title" value="{{ old('title') }}"
-                                                    placeholder="أدخل عنوان الصفحة" required>
+                                                    placeholder="أدخل عنوان الصفحة" required><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="title">✨ AI</button><!-- EZYAI:FIELD:END -->
                                                 <div class="ai-content-buttons">
                                                     <button type="button" class="btn btn-sm" onclick="generateTitle()">
                                                         <i class="fas fa-robot"></i>
@@ -708,7 +708,7 @@
                                         </label>
                                         <div class="position-relative">
                                             <textarea class="form-control @error('content') is-invalid @enderror summernote" id="content" name="content"
-                                                rows="12" placeholder="أدخل محتوى الصفحة هنا...">{{ old('content') }}</textarea>
+                                                rows="12" placeholder="أدخل محتوى الصفحة هنا..."><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="content">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('content') }}</textarea>
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm" onclick="generateContent()">
                                                     <i class="fas fa-robot"></i>
@@ -760,7 +760,7 @@
                                             <input type="text"
                                                 class="form-control @error('meta_title') is-invalid @enderror"
                                                 id="meta_title" name="meta_title" value="{{ old('meta_title') }}"
-                                                placeholder="عنوان الصفحة لمحركات البحث">
+                                                placeholder="عنوان الصفحة لمحركات البحث"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="meta_title">✨ AI</button><!-- EZYAI:FIELD:END -->
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm" onclick="generateMetaTitle()">
                                                     <i class="fas fa-robot"></i>
@@ -781,7 +781,7 @@
                                         </label>
                                         <div class="position-relative">
                                             <textarea class="form-control @error('meta_description') is-invalid @enderror" id="meta_description"
-                                                name="meta_description" rows="4" placeholder="وصف الصفحة لمحركات البحث">{{ old('meta_description') }}</textarea>
+                                                name="meta_description" rows="4" placeholder="وصف الصفحة لمحركات البحث"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="meta_description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('meta_description') }}</textarea>
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm"
                                                     onclick="generateMetaDescription()">

@@ -93,7 +93,7 @@
                     @method('PUT')
                     <div class="mb-3">
                         <label for="name" class="form-label">اسم الدور</label>
-                        <input type="text" class="form-control" id="name" name="name" value="{{ $role->name }}"
+                        <input type="text" class="form-control" id="name" name="name" value="{{ $role-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->name }}"
                             required>
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -1,0 +1,10 @@
+{
+  "installed_at": "2026-12-13T06:52:50.274Z",
+  "framework": "laravel",
+  "files": [
+    "app/Http/Controllers/EzyAiSettingsController.php",
+    "app/ezyai/settings/page.tsx",
+    "resources/views/ezyai/settings.blade.php",
+    "resources/views/ezyai/settings.blade.php"
+  ]
+}

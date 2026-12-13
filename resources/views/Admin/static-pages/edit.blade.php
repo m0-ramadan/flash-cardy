@@ -552,7 +552,7 @@
                                         </label>
                                         <div class="position-relative">
                                             <input type="text" class="form-control @error('title') is-invalid @enderror"
-                                                id="title_ar" name="title" value="{{ old('title', $page->title) }}"
+                                                id="title_ar" name="title" value="{{ old('title', $page-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="title">✨ AI</button><!-- EZYAI:FIELD:END -->title) }}"
                                                 placeholder="أدخل عنوان الصفحة" required>
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm" onclick="enhanceTitle()">
@@ -574,7 +574,7 @@
                                         </label>
                                         <div class="position-relative">
                                             <textarea class="form-control @error('content') is-invalid @enderror summernote" id="content_ar" name="content"
-                                                rows="12">{{ old('content', $page->content) }}</textarea>
+                                                rows="12"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="content">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('content', $page->content) }}</textarea>
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm" onclick="enhanceContent()">
                                                     <i class="fas fa-wand-magic-sparkles"></i>
@@ -651,7 +651,7 @@
                                             <input type="text"
                                                 class="form-control @error('meta_title') is-invalid @enderror"
                                                 id="meta_title" name="meta_title"
-                                                value="{{ old('meta_title', $page->meta_title) }}"
+                                                value="{{ old('meta_title', $page-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="meta_title">✨ AI</button><!-- EZYAI:FIELD:END -->meta_title) }}"
                                                 placeholder="عنوان الصفحة لمحركات البحث">
                                             <div class="ai-content-buttons">
                                                 <button type="button" class="btn btn-sm" onclick="generateMetaTitle()">
@@ -687,7 +687,7 @@
                                     </label>
                                     <div class="position-relative">
                                         <textarea class="form-control @error('meta_description') is-invalid @enderror" id="meta_description"
-                                            name="meta_description" rows="4" placeholder="وصف الصفحة لمحركات البحث">{{ old('meta_description', $page->meta_description) }}</textarea>
+                                            name="meta_description" rows="4" placeholder="وصف الصفحة لمحركات البحث"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="meta_description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('meta_description', $page->meta_description) }}</textarea>
                                         <div class="ai-content-buttons">
                                             <button type="button" class="btn btn-sm"
                                                 onclick="generateMetaDescription()">

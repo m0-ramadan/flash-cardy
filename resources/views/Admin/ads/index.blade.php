@@ -1006,7 +1006,7 @@
                                             <i class="fas fa-align-left me-1"></i>
                                             الوصف <span class="text-danger">*</span>
                                         </label>
-                                        <textarea class="form-control" name="description" rows="4" placeholder="أدخل نص الإعلان هنا..." required></textarea>
+                                        <textarea class="form-control" name="description" rows="4" placeholder="أدخل نص الإعلان هنا..." required></textarea><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->
                                     </div>
                                 </div>
                             </div>
@@ -1070,7 +1070,7 @@
                                             <i class="fas fa-align-left me-1"></i>
                                             الوصف <span class="text-danger">*</span>
                                         </label>
-                                        <textarea class="form-control" name="description" id="editDescription" rows="4" required></textarea>
+                                        <textarea class="form-control" name="description" id="editDescription" rows="4" required></textarea><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->
                                     </div>
                                 </div>
                             </div>

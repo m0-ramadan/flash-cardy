@@ -818,7 +818,7 @@
                         <div class="mb-3">
                             <label for="name" class="form-label">اسم اللغة <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="name" name="name" required
-                                placeholder="مثال: العربية">
+                                placeholder="مثال: العربية"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                         </div>
 
                         <div class="mb-3">

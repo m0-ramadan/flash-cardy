@@ -22,7 +22,7 @@
   <div class="row g-3  mb-3">
                     <div class="col-md-8 m-2">
                       <label class="mr-sm-2" for="validationCustom02" style="font-family: 'Cairo', sans-serif;">name</label>
-                      <input class="form-control @error('image') is-invalid fparsley-error parsley-error @enderror" name="name" id="exampleInputPassword2" type="text" placeholder="name" value="{{old('name',$package->name ?? '')}}">
+                      <input class="form-control @error('image') is-invalid fparsley-error parsley-error @enderror" name="name" id="exampleInputPassword2" type="text" placeholder="name" value="{{old('name',$package-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->name ?? '')}}">
                       @error('name')
                       <span class="invalid-feedback text-black font-weight-bold text-capitalize mt-2" role="alert">
                         <p>{{ $message }}</p>
@@ -76,7 +76,7 @@
                   <div class="row g-3  mb-3">
                     <div class="col-md-8 m-2">
                       <label class="mr-sm-2" for="validationCustom02" style="font-family: 'Cairo', sans-serif;">description</label>
-                      <textarea class="form-control @error('image') is-invalid fparsley-error parsley-error @enderror" name="description" id="exampleInputPassword2" type="text" placeholder="description" >{{old('description' ,$package->description ?? '')}} </textarea>
+                      <textarea class="form-control @error('image') is-invalid fparsley-error parsley-error @enderror" name="description" id="exampleInputPassword2" type="text" placeholder="description" ><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->{{old('description' ,$package->description ?? '')}} </textarea>
                       @error('description')
                       <span class="invalid-feedback text-black font-weight-bold text-capitalize mt-2" role="alert">
                         <p>{{ $message }}</p>

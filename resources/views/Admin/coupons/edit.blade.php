@@ -111,14 +111,14 @@
                             <div class="col-md-6 mb-3" bis_skin_checked="1">
                                 <label class="form-label required" for="name">اسم الكوبون</label>
                                 <input type="text" class="form-control" id="name" name="name" 
-                                       value="{{ old('name', $coupon->name) }}" required>
+                                       value="{{ old('name', $coupon-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->name) }}" required>
                             </div>
                         </div>
 
                         <!-- الوصف -->
                         <div class="mb-3" bis_skin_checked="1">
                             <label class="form-label" for="description">وصف الكوبون</label>
-                            <textarea class="form-control" id="description" name="description" rows="3">{{ old('description', $coupon->description) }}</textarea>
+                            <textarea class="form-control" id="description" name="description" rows="3"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('description', $coupon->description) }}</textarea>
                         </div>
 
                         <div class="row" bis_skin_checked="1">

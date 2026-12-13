@@ -1461,7 +1461,7 @@
                                 <i class="fas fa-edit me-1"></i>
                                 ملاحظات
                             </label>
-                            <textarea class="form-control" name="description" rows="3" placeholder="أضف أي ملاحظات حول الإيداع (اختياري)"></textarea>
+                            <textarea class="form-control" name="description" rows="3" placeholder="أضف أي ملاحظات حول الإيداع (اختياري)"></textarea><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -1554,7 +1554,7 @@
                                 <i class="fas fa-edit me-1"></i>
                                 ملاحظات
                             </label>
-                            <textarea class="form-control" name="description" rows="2" placeholder="أضف أي ملاحظات حول السحب (اختياري)"></textarea>
+                            <textarea class="form-control" name="description" rows="2" placeholder="أضف أي ملاحظات حول السحب (اختياري)"></textarea><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->
                         </div>
                     </div>
                     <div class="modal-footer">

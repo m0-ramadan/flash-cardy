@@ -292,5 +292,45 @@
 
 
 
-       </ul>
+       
+{{-- EZYAI:NAV:START --}}
+<li class="menu-header small text-uppercase"><span class="menu-header-text">{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'مساعد الذكاء الاصطناعي' : 'AI Copilot' }}</span></li>
+<li class="menu-item {{ request()->routeIs('ezyai.assistant') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.assistant') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-sparkles"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'المساعد الذكي' : 'AI Assistant' }}</div>
+  </a>
+</li>
+<li class="menu-item {{ request()->routeIs('ezyai.reports') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.reports') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-chart-bar"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'التقارير الذكية' : 'AI Reports' }}</div>
+  </a>
+</li>
+<li class="menu-item {{ request()->routeIs('ezyai.geo') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.geo') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-world"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'تحسين الظهور في إجابات الذكاء الاصطناعي' : 'GEO Intelligence' }}</div>
+  </a>
+</li>
+<li class="menu-item {{ request()->routeIs('ezyai.modules') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.modules') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-apps"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'إدارة الإضافات' : 'Module Manager' }}</div>
+  </a>
+</li>
+<li class="menu-item {{ request()->routeIs('ezyai.updates') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.updates') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-refresh"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'مركز التحديثات' : 'Update Center' }}</div>
+  </a>
+</li>
+<li class="menu-item {{ request()->routeIs('ezyai.settings') ? 'active' : '' }}">
+  <a href="{{ route('ezyai.settings') }}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-settings"></i>
+    <div>{{ (session('locale') !== 'en' && request('lang') !== 'en') ? 'إعدادات الذكاء الاصطناعي' : 'AI Settings' }}</div>
+  </a>
+</li>
+{{-- EZYAI:NAV:END --}}
+</ul>
    </aside>

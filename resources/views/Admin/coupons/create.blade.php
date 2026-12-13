@@ -94,7 +94,7 @@
                                 <label class="form-label required" for="name">اسم الكوبون</label>
                                 <input type="text" class="form-control" id="name" name="name" 
                                        value="{{ old('name') }}" required
-                                       placeholder="مثال: خصم الصيف 2024">
+                                       placeholder="مثال: خصم الصيف 2024"><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                             </div>
                         </div>
 
@@ -102,7 +102,7 @@
                         <div class="mb-3" bis_skin_checked="1">
                             <label class="form-label" for="description">وصف الكوبون</label>
                             <textarea class="form-control" id="description" name="description" 
-                                      rows="3" placeholder="وصف قصير للكوبون...">{{ old('description') }}</textarea>
+                                      rows="3" placeholder="وصف قصير للكوبون..."><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="description">✨ AI</button><!-- EZYAI:FIELD:END -->{{ old('description') }}</textarea>
                         </div>
 
                         <div class="row" bis_skin_checked="1">

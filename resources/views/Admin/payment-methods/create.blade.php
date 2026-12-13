@@ -228,7 +228,7 @@
                                 <div class="mb-4">
                                     <label for="name" class="form-label required">اسم وسيلة الدفع</label>
                                     <input type="text" class="form-control" id="name" name="name"
-                                        value="{{ old('name') }}" placeholder="مثال: بطاقة ائتمان، PayPal" required>
+                                        value="{{ old('name') }}" placeholder="مثال: بطاقة ائتمان، PayPal" required><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="name">✨ AI</button><!-- EZYAI:FIELD:END -->
                                     <small class="text-muted">الاسم الذي سيظهر للعملاء</small>
                                 </div>
 

@@ -1,0 +1,404 @@
+{
+    "domain": {
+        "frontend_url": "https:\/\/flashicard.com",
+        "updated_at": "2026-12-13T07:16:34+00:00",
+        "final_url": "https:\/\/flashicard.com",
+        "final_host": "flashicard.com",
+        "http_status": 200,
+        "ssl_status": true,
+        "redirect_chain": [
+            {
+                "url": "http:\/\/flashicard.com",
+                "status": 301
+            },
+            {
+                "url": "https:\/\/flashicard.com",
+                "status": 200
+            }
+        ],
+        "x_robots_tag": "",
+        "response_ms": 1735,
+        "detected_framework": "Next.js",
+        "connection_status": "CONNECTED"
+    },
+    "latest_audit": {
+        "domain": "flashicard.com",
+        "final_url": "https:\/\/flashicard.com",
+        "mode": "quick",
+        "detected_framework": "Next.js",
+        "redirect_chain": [
+            {
+                "url": "https:\/\/flashicard.com",
+                "status": 200
+            }
+        ],
+        "seo_readiness_score": 90,
+        "geo_readiness_score": 49,
+        "content_quality_score": null,
+        "ai_summary": null,
+        "ai_tokens_used": 0,
+        "pages_discovered": 54,
+        "pages_analyzed": 10,
+        "pages_remaining": 44,
+        "pages_failed": 0,
+        "issues_count": 20,
+        "duplicate_titles": 1,
+        "has_robots": true,
+        "robots_txt": "User-Agent: *\nAllow: \/\nDisallow: \/myAccount\/\nDisallow: \/cart\nDisallow: \/payment\nDisallow: \/payment-status\nDisallow: \/ordercomplete\nDisallow: \/api\/\n\nSitemap: https:\/\/flashicard.com\/sitemap.xml\n",
+        "has_sitemap": true,
+        "internal_links": [
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com",
+                "anchor": "فلاشي كاردألعب اكثر .  تدفع اقل"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/about",
+                "anchor": "معلومات عنا"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/terms",
+                "anchor": "الشروط و الأحكام"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/delivery",
+                "anchor": "سياسة التوصيل والشحن"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/policy",
+                "anchor": "سياسة الخصوصية"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/returnsPolicy",
+                "anchor": "سياسة الإسترجاع"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/contactUs",
+                "anchor": "تواصل معنا"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/FAQ",
+                "anchor": "الاسئلة الشائعة"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/134",
+                "anchor": ""
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category",
+                "anchor": "عرض الكل"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/134",
+                "anchor": "أنغامي بلس"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/81",
+                "anchor": "شاهد"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/155",
+                "anchor": "اشتراكات الفيديو"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/133",
+                "anchor": "اشتراكات موسيقي"
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/86",
+                "anchor": ""
+            },
+            {
+                "source": "https:\/\/flashicard.com",
+                "target": "https:\/\/flashicard.com\/category\/256",
+                "anchor": "منتجات أخرى"
+            }
+        ],
+        "external_links": [],
+        "pages": [
+            {
+                "url": "https:\/\/flashicard.com",
+                "type": "home",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 1799,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": false,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 65,
+                "issues": [
+                    "Missing H1",
+                    "Missing JSON-LD",
+                    "Thin SSR content (65 words)"
+                ],
+                "seo_score": 90,
+                "geo_score": 40,
+                "analyzed_at": "2026-12-13T07:27:07+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/about",
+                "type": "about",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 537,
+                "title": "من نحن | فلاشي كارد",
+                "meta_description": "فلاشي كارد متجر مصري للأكواد الرقمية والاشتراكات مع تسليم فوري ودفع آمن.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 113,
+                "issues": [
+                    "Missing JSON-LD",
+                    "Thin SSR content (113 words)"
+                ],
+                "seo_score": 100,
+                "geo_score": 45,
+                "analyzed_at": "2026-12-13T07:27:07+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/category",
+                "type": "category_listing",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 509,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 43,
+                "issues": [
+                    "Missing JSON-LD",
+                    "Thin SSR content (43 words)"
+                ],
+                "seo_score": 100,
+                "geo_score": 45,
+                "analyzed_at": "2026-12-13T07:27:08+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/product",
+                "type": "product_listing",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 529,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 51,
+                "issues": [
+                    "Missing JSON-LD",
+                    "Thin SSR content (51 words)"
+                ],
+                "seo_score": 100,
+                "geo_score": 45,
+                "analyzed_at": "2026-12-13T07:27:08+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/blogs",
+                "type": "blog_listing",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 564,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 60,
+                "issues": [
+                    "Missing JSON-LD",
+                    "Thin SSR content (60 words)"
+                ],
+                "seo_score": 100,
+                "geo_score": 60,
+                "analyzed_at": "2026-12-13T07:27:09+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/FAQ",
+                "type": "page",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 513,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": false,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 42,
+                "issues": [
+                    "Missing H1",
+                    "Missing JSON-LD",
+                    "Thin SSR content (42 words)"
+                ],
+                "seo_score": 90,
+                "geo_score": 25,
+                "analyzed_at": "2026-12-13T07:27:09+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/contactUs",
+                "type": "page",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 478,
+                "title": "فلاشي كارد | بطاقات رقمية وشحن فوري",
+                "meta_description": "متجر فلاشي كارد لبيع البطاقات الرقمية والاشتراكات وأكواد الشحن الإلكتروني مع تسليم سريع ودعم موثوق.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 66,
+                "issues": [
+                    "Missing JSON-LD",
+                    "Thin SSR content (66 words)"
+                ],
+                "seo_score": 100,
+                "geo_score": 45,
+                "analyzed_at": "2026-12-13T07:27:10+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/terms",
+                "type": "page",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 539,
+                "title": "الشروط والأحكام | فلاشي كارد",
+                "meta_description": "شروط استخدام موقع فلاشي كارد وشراء المنتجات الرقمية.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 177,
+                "issues": [
+                    "Missing JSON-LD"
+                ],
+                "seo_score": 100,
+                "geo_score": 60,
+                "analyzed_at": "2026-12-13T07:27:10+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/policy",
+                "type": "page",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 534,
+                "title": "سياسة الخصوصية | فلاشي كارد",
+                "meta_description": "كيف تجمع فلاشي كارد بياناتك وتستخدمها وتحميها.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 186,
+                "issues": [
+                    "Missing JSON-LD"
+                ],
+                "seo_score": 100,
+                "geo_score": 60,
+                "analyzed_at": "2026-12-13T07:27:11+00:00"
+            },
+            {
+                "url": "https:\/\/flashicard.com\/returnsPolicy",
+                "type": "page",
+                "http_status": 200,
+                "indexable": true,
+                "response_ms": 532,
+                "title": "سياسة الاسترجاع والاستبدال | فلاشي كارد",
+                "meta_description": "متى يحق لك استبدال الكود أو استرداد المبلغ في فلاشي كارد.",
+                "has_meta_description": true,
+                "canonical": "https:\/\/flashicard.com",
+                "has_canonical": true,
+                "has_h1": true,
+                "has_json_ld": false,
+                "schema_types": [],
+                "word_count": 221,
+                "issues": [
+                    "Missing JSON-LD"
+                ],
+                "seo_score": 100,
+                "geo_score": 60,
+                "analyzed_at": "2026-12-13T07:27:11+00:00"
+            }
+        ],
+        "ai_recommendations": [],
+        "observed_at": "2026-12-13T07:27:36+00:00"
+    },
+    "history": [
+        {
+            "domain": "flashicard.com",
+            "mode": "quick",
+            "observed_at": "2026-12-13T07:27:36+00:00",
+            "seo_score": 90,
+            "geo_score": 49,
+            "content_quality_score": null,
+            "pages_discovered": 54,
+            "pages_analyzed": 10,
+            "issues_count": 20,
+            "ai_tokens_used": 0
+        },
+        {
+            "domain": "flashicard.com",
+            "mode": "quick",
+            "observed_at": "2026-12-13T07:17:59+00:00",
+            "seo_score": 90,
+            "geo_score": 49,
+            "content_quality_score": null,
+            "pages_discovered": 54,
+            "pages_analyzed": 10,
+            "issues_count": 20,
+            "ai_tokens_used": 0
+        },
+        {
+            "domain": "flashicard.com",
+            "mode": "quick",
+            "observed_at": "2026-12-13T07:17:11+00:00",
+            "seo_score": 90,
+            "geo_score": 49,
+            "content_quality_score": null,
+            "pages_discovered": 54,
+            "pages_analyzed": 10,
+            "issues_count": 20,
+            "ai_tokens_used": 0
+        }
+    ]
+}
