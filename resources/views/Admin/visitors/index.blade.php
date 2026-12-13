@@ -294,76 +294,7 @@
     </div>
 @endsection
 
-<!-- جدول الزيارات -->
-<div class="card shadow-sm">
-    <div class="table-responsive text-nowrap">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>IP</th>
-                    <th>الدولة / المدينة</th>
-                    <th>الصفحة / المسار</th>
-                    <th>الجهاز والمتصفح</th>
-                    <th>النوع</th>
-                    <th>التاريخ</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($visitors as $visitor)
-                    <tr>
-                        <td class="text-muted">{{ $visitor->id }}</td>
-                        <td dir="ltr" class="text-start"><code>{{ $visitor->ip ?? '—' }}</code></td>
-                        <td>
-                            <span class="fw-semibold">{{ $visitor->country ?: 'غير معروف' }}</span>
-                            @if ($visitor->city)
-                                <small class="text-muted d-block">{{ $visitor->city }}</small>
-                            @endif
-                        </td>
-                        <td dir="ltr" class="text-start" style="max-width: 280px;">
-                            <div class="text-truncate" title="{{ $visitor->full_url ?: $visitor->path }}">
-                                <span class="badge bg-label-secondary me-1">{{ $visitor->method ?: 'GET' }}</span>
-                                {{ $visitor->path ?: '/' }}
-                            </div>
-                        </td>
-                        <td>
-                            <div>{{ $visitor->browser ?: '—' }} @if ($visitor->browser_version)
-                                    <small class="text-muted">{{ $visitor->browser_version }}</small>
-                                @endif
-                            </div>
-                            <small class="text-muted">{{ $visitor->platform ?: '' }}
-                                {{ $visitor->device ? '• ' . $visitor->device : '' }}</small>
-                        </td>
-                        <td>
-                            @if ($visitor->is_bot)
-                                <span class="badge bg-label-warning"><i class="ti ti-robot me-1"></i> بوت</span>
-                            @elseif ($visitor->is_mobile)
-                                <span class="badge bg-label-info"><i class="ti ti-device-mobile me-1"></i>
-                                    موبايل</span>
-                            @elseif ($visitor->is_tablet)
-                                <span class="badge bg-label-secondary"><i class="ti ti-device-tablet me-1"></i>
-                                    تابلت</span>
-                            @else
-                                <span class="badge bg-label-success"><i class="ti ti-device-desktop me-1"></i>
-                                    كمبيوتر</span>
-                            @endif
-                        </td>
-                        <td dir="ltr" class="text-start">
-                            <small>{{ optional($visitor->created_at)->format('Y-m-d H:i') }}</small>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="ti ti-eye-off fs-1 d-block mb-2"></i>
-                            لا توجد زيارات مطابقة للبحث
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    @section('js')
+@section('js')
         <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
