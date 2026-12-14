@@ -8,8 +8,8 @@ class EzyAiSettingsController extends Controller
 {
     public function status(): JsonResponse
     {
-        $base = rtrim((string) env('AI_BASE_URL', 'https://ai.ezycode.dev/v1'), '/');
-        $key = (string) env('AI_API_KEY', '');
+        $base = rtrim((string) config('ezygeo.base', env('AI_BASE_URL', 'https://ai.ezycode.dev/v1')), '/');
+        $key = (string) config('ezygeo.key', env('AI_API_KEY', ''));
         if ($key === '') {
             return response()->json(['connected' => false, 'configured' => false, 'degraded' => true]);
         }

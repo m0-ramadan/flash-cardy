@@ -467,8 +467,8 @@ class EzyAiCopilotController
             ]);
         }
 
-        $base = rtrim((string) env('AI_BASE_URL', 'https://ai.ezycode.dev/v1'), '/');
-        $key = (string) env('AI_API_KEY', '');
+        $base = rtrim((string) config('ezygeo.base', env('AI_BASE_URL', 'https://ai.ezycode.dev/v1')), '/');
+        $key = (string) config('ezygeo.key', env('AI_API_KEY', ''));
         if ($key === '') {
             return response()->json(['ok' => false, 'degraded' => true, 'error_category' => 'missing_key', 'retryable' => false, 'error' => $locale === 'ar' ? 'مفتاح الاتصال غير مُعد على الخادم.' : 'AI_API_KEY not configured server-side.'], 503);
         }
@@ -1087,8 +1087,8 @@ class EzyAiCopilotController
             'custom_instruction' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $base = rtrim((string) env('AI_BASE_URL', 'https://ai.ezycode.dev/v1'), '/');
-        $key = (string) env('AI_API_KEY', '');
+        $base = rtrim((string) config('ezygeo.base', env('AI_BASE_URL', 'https://ai.ezycode.dev/v1')), '/');
+        $key = (string) config('ezygeo.key', env('AI_API_KEY', ''));
         if ($key === '') {
             return response()->json(['ok' => false, 'success' => false, 'error_code' => 'missing_key', 'error' => 'AI_API_KEY not configured.'], 503);
         }
@@ -1187,7 +1187,7 @@ class EzyAiCopilotController
 
     public function applyUpdate(Request $request)
     {
-        $base = rtrim((string) env('AI_BASE_URL', 'https://ai.ezycode.dev/v1'), '/');
+        $base = rtrim((string) config('ezygeo.base', env('AI_BASE_URL', 'https://ai.ezycode.dev/v1')), '/');
         $centralOrigin = preg_replace('#/v1$#', '', $base);
         $manifestPath = base_path('.ezyai/manifest.json');
         $manifest = file_exists($manifestPath) ? (json_decode((string) file_get_contents($manifestPath), true) ?: []) : [];

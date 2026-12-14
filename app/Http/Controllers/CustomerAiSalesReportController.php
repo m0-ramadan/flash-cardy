@@ -11,8 +11,8 @@ class CustomerAiSalesReportController
     public function generate(Request $request): JsonResponse
     {
         $metrics = $request->validate(['metrics' => ['required', 'array']])['metrics'];
-        $base = rtrim((string) env('AI_BASE_URL', 'https://ai.ezycode.dev/v1'), '/');
-        $key = (string) env('AI_API_KEY', '');
+        $base = rtrim((string) config('ezygeo.base', env('AI_BASE_URL', 'https://ai.ezycode.dev/v1')), '/');
+        $key = (string) config('ezygeo.key', env('AI_API_KEY', ''));
         if ($key === '') return response()->json(['degraded' => true, 'metrics' => $metrics], 503);
         try {
             $res = Http::withToken($key)->timeout(30)->post($base . '/chat/completions', [
