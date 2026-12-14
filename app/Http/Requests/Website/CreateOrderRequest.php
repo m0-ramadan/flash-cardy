@@ -74,13 +74,10 @@ class CreateOrderRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if (strtolower(trim((string) $this->input('payment_method'))) === 'wallet') {
-                    return;
-                }
-
-                $paymentMethod = PaymentMethod::query()
-                    ->whereKey($this->integer('payment_method'))
-                    ->first();
+                $rawMethod = strtolower(trim((string) $this->input('payment_method')));
+                $paymentMethod = $rawMethod === 'wallet'
+                    ? PaymentMethod::query()->where('key', 'wallet')->first()
+                    : PaymentMethod::query()->whereKey($this->integer('payment_method'))->first();
 
                 if (! $paymentMethod || ! $paymentMethod->is_active || ! $paymentMethod->is_payment) {
                     $validator->errors()->add('payment_method', 'طريقة الدفع غير متاحة');

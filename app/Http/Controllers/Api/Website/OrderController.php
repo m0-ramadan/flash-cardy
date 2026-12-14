@@ -63,16 +63,9 @@ class OrderController extends Controller
     public function store(CreateOrderRequest $request, OrderCreationService $creator)
     {
         $isWalletPayment = strtolower(trim((string) $request->input('payment_method'))) === 'wallet';
-        if ($isWalletPayment) {
-            $paymentMethod = PaymentMethod::firstOrCreate(
-                ['key' => 'wallet'],
-                ['name' => 'رصيد محفظتي', 'is_active' => true, 'is_payment' => true, 'icon' => 'fas fa-wallet']
-            );
-        } else {
-            $paymentMethod = PaymentMethod::query()
-                ->whereKey($request->integer('payment_method'))
-                ->where('is_active', true)->where('is_payment', true)->first();
-        }
+        $paymentMethod = $isWalletPayment
+            ? PaymentMethod::query()->where('key', 'wallet')->where('is_active', true)->where('is_payment', true)->first()
+            : PaymentMethod::query()->whereKey($request->integer('payment_method'))->where('is_active', true)->where('is_payment', true)->first();
         if (!$paymentMethod) return $this->errorResponse('طريقة الدفع غير متاحة', 422);
         try {
             [$order, $paymentTransaction] = $creator->create($request, $paymentMethod);
@@ -82,24 +75,39 @@ class OrderController extends Controller
         }
         if ($paymentMethod->key === 'wallet') {
             $user = $request->user();
-            $wallet = $user->userWallet ?? $user->createUserWallet();
-            if ((float) $wallet->balance < (float) $order->total_amount) {
-                $paymentTransaction->forceFill(['status' => 'failed', 'failure_reason' => 'Insufficient wallet balance', 'failed_at' => now()])->save();
-                app(InventoryService::class)->releaseOrder($order, 'wallet_insufficient_balance');
-                app(\App\Services\Fulfillment\LocalSerialFulfillmentService::class)->releaseOrder($order, 'wallet_insufficient_balance');
-                app(CouponReservationService::class)->release($order);
-                $order->forceFill(['status' => 'cancelled', 'order_state' => 'cancelled'])->save();
-                return $this->errorResponse('رصيد المحفظة غير كافٍ لإتمام هذا الطلب', 422);
-            }
+            $walletService = app(\App\Services\Wallet\UserWalletService::class);
+            $debited = false;
             try {
-                app(\App\Services\Wallet\UserWalletService::class)->withdraw($user, (float) $order->total_amount, [
-                    'description' => 'دفع الطلب #' . $order->order_number,
+                $walletService->payForOrder($user, (float) $order->total_amount, $order->order_number, [
                     'order_id' => $order->id,
                 ]);
+                $debited = true;
                 app(CompletePaidOrderService::class)->complete($order, $paymentTransaction);
             } catch (\Throwable $e) {
+                if ($debited) {
+                    try {
+                        $walletService->creditRefund($user, (float) $order->total_amount, $order->order_number, [
+                            'order_id' => $order->id,
+                            'reason' => 'order_completion_failed',
+                        ]);
+                    } catch (\Throwable $refundErr) {
+                        PaymentLogger::warning('Wallet refund rollback failed', ['order_id' => $order->id, 'error' => $refundErr->getMessage()]);
+                    }
+                }
+                $paymentTransaction->forceFill([
+                    'status' => 'failed',
+                    'failure_reason' => mb_substr($e->getMessage(), 0, 500),
+                    'failed_at' => now(),
+                ])->save();
+                app(InventoryService::class)->releaseOrder($order, 'wallet_payment_failed');
+                app(\App\Services\Fulfillment\LocalSerialFulfillmentService::class)->releaseOrder($order, 'wallet_payment_failed');
+                app(CouponReservationService::class)->release($order);
+                $order->forceFill(['status' => 'cancelled', 'order_state' => 'cancelled'])->save();
                 PaymentLogger::warning('Wallet payment failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
-                return $this->errorResponse('تعذر خصم المبلغ من المحفظة حاليًا', 422);
+                return $this->errorResponse(
+                    $debited ? 'تعذر إتمام الطلب، تم استرداد المبلغ إلى محفظتك.' : ($e->getMessage() ?: 'تعذر خصم المبلغ من المحفظة حاليًا'),
+                    422
+                );
             }
             return $this->successResponse(new OrderDetailsResource($order->fresh(['items.product', 'items.serials'])), 'تم الدفع من المحفظة وإنشاء الطلب بنجاح', 201);
         }

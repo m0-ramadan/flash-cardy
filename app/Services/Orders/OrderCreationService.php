@@ -47,7 +47,6 @@ class OrderCreationService {
   $payment=PaymentTransaction::create(['order_id'=>$order->id,'payment_method_id'=>$method->id,'gateway'=>$method->key?:'manual','status'=>'initiating','original_amount'=>$order->total_amount,'original_currency'=>$order->currency?:config('commerce.base_currency','EGP'),'idempotency_key'=>'PAY-'.$order->id.'-1','metadata'=>['order_number'=>$order->order_number,'method_key'=>$method->key]]);
   $freshOrder=$order->fresh(['items.product','paymentTransactions','user']);
   DB::afterCommit(function () use ($freshOrder) {
-   $this->sendNewOrderEmails($freshOrder);
    $currency = $freshOrder->currency ?: config('commerce.base_currency', 'EGP');
    $customerName = $freshOrder->user?->name ?? 'عميل';
    \App\Services\AdminNotificationService::notifyAdmins(

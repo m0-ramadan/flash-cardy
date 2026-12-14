@@ -80,6 +80,15 @@ class CompletePaidOrderService
             ['order_id' => $order->id, 'order_number' => $order->order_number, 'url' => route('admin.orders.show', $order->id)]
         );
 
+        try {
+            \App\Jobs\SendOrderPaidEmailsJob::dispatch($order->id);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to dispatch SendOrderPaidEmailsJob', [
+                'order_id' => $order->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
         // Local code fulfilment is lock-safe. Automatic products are delivered now;
         // manual products remain awaiting_manual until an administrator releases/adds a code.
         $localResult = $this->localSerials->fulfillOrder($order, false);

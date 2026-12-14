@@ -234,6 +234,39 @@ class UserWalletService extends AbstractWalletService
         }, LedgerEntry::OWNER_TYPE_USER, $fromUser->id);
     }
 
+    public function payForOrder(User $user, float $amount, string $orderNumber, array $metadata = []): LedgerEntry
+    {
+        if ($amount <= 0) {
+            throw new \InvalidArgumentException('قيمة الطلب غير صالحة للدفع من المحفظة.');
+        }
+
+        $wallet = $user->userWallet ?? $user->createUserWallet();
+
+        return DB::transaction(function () use ($wallet, $amount, $orderNumber, $metadata, $user) {
+            $lockedWallet = $this->lockWallet($wallet);
+
+            if ((float) $lockedWallet->balance < $amount || (float) $lockedWallet->available_balance < $amount) {
+                throw new \RuntimeException('رصيد المحفظة غير كافٍ لإتمام هذا الطلب');
+            }
+
+            $entry = $this->debit(
+                $lockedWallet,
+                $amount,
+                'order_payment',
+                'دفع الطلب #' . $orderNumber,
+                array_merge($metadata, [
+                    'reference' => 'WPAY-' . $orderNumber,
+                    'order_number' => $orderNumber,
+                ]),
+                ['owner_type' => LedgerEntry::OWNER_TYPE_USER, 'owner_id' => $user->id]
+            );
+
+            event(new WalletEvent($entry));
+
+            return $entry;
+        }, 3);
+    }
+
     public function creditRefund(User $user, float $amount, string $reference, array $metadata = []): LedgerEntry
     {
         $wallet = $user->userWallet ?? $user->createUserWallet();
