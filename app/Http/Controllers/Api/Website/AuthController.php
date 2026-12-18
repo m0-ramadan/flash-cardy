@@ -165,6 +165,12 @@ class AuthController extends Controller
             return $this->authSuccess($user, 'تم تسجيل الدخول بنجاح عبر ' . ucfirst($request->provider));
         } catch (SocialIdentityVerificationException $e) {
             return $this->error($e->getMessage(), 422);
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            if ($e->response && $e->response->status() >= 400 && $e->response->status() < 500) {
+                return $this->error('توكن تسجيل الدخول غير صالح أو منتهي الصلاحية.', 422);
+            }
+            Log::error('Social login failed', ['provider' => $request->input('provider'), 'exception' => $e]);
+            return $this->error('تعذر إتمام تسجيل الدخول الاجتماعي', 500);
         } catch (\Throwable $e) {
             Log::error('Social login failed', ['provider' => $request->input('provider'), 'exception' => $e]);
             return $this->error('تعذر إتمام تسجيل الدخول الاجتماعي', 500);
