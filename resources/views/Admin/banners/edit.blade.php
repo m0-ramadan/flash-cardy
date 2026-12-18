@@ -52,7 +52,7 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="title">عنوان البانر <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="title" name="title" value="{{ old('title', $banner-><!-- EZYAI:FIELD:START --><button type="button" class="ezyai-field-btn" data-ezyai-field="title">✨ AI</button><!-- EZYAI:FIELD:END -->title) }}" required>
+                            <input type="text" class="form-control" id="title" name="title" value="{{ old('title', $banner->title) }}" required>
                         </div>
 
                         <div class="mb-3">

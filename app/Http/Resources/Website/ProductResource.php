@@ -47,8 +47,8 @@ class ProductResource extends JsonResource
             'tax_amount'        => $this->tax_amount ?? 0,
 
             // ================== Policies ==================
-            'instructions'      => null,
-            'terms'             => null,
+            'instructions'      => $this->instructions ?: null,
+            'terms'             => $this->terms ?: null,
 
             // ================== Ads ==================
             'text_ads'          => ProductTextAdResource::collection($this->adsText),

@@ -205,13 +205,30 @@ class BannerItemController extends Controller
     }
 
     /**
-     * Upload image
+     * Upload image securely: verify real image content and derive extension from detected MIME type.
      */
     private function uploadImage($image, $folder)
     {
-        $filename = Str::random(20) . '.' . $image->getClientOriginalExtension();
-        $path = $image->storeAs($folder, $filename, 'public');
-        
-        return $path;
+        $realPath = $image->getRealPath();
+        $info = $realPath ? @getimagesize($realPath) : false;
+
+        $mimeToExt = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+
+        if (!$info || empty($info['mime']) || !isset($mimeToExt[$info['mime']])) {
+            abort(422, 'الملف المرفوع ليس صورة صالحة (jpeg, png, gif, webp فقط).');
+        }
+
+        if (($info[0] ?? 0) < 10 || ($info[1] ?? 0) < 10) {
+            abort(422, 'أبعاد الصورة غير صالحة أو صغيرة جداً.');
+        }
+
+        $safeExt = $mimeToExt[$info['mime']];
+        $filename = Str::random(24) . '.' . $safeExt;
+        return $image->storeAs($folder, $filename, 'public');
     }
 }
