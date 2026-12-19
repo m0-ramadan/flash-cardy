@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class ArticleController extends Controller
@@ -814,7 +815,9 @@ class ArticleController extends Controller
      */
     public function show(Article $article)
     {
-        $article->load(['category', 'author', 'tags', 'comments.user']);
+        $relations = ['category', 'author', 'comments.user'];
+        if (Schema::hasTable('article_tag')) $relations[] = 'tags';
+        $article->load($relations);
         return view('Admin.articles.show', compact('article'));
     }
 
@@ -828,7 +831,9 @@ class ArticleController extends Controller
         $authors = User::get();
         $languages = Language::where('is_active', true)->get();
 
-        $article->load('tags', 'translations');
+        $editRelations = ['translations'];
+        if (Schema::hasTable('article_tag')) $editRelations[] = 'tags';
+        $article->load($editRelations);
 
         return view('Admin.articles.edit', compact('article', 'categories', 'tags', 'authors', 'languages'));
     }
@@ -862,7 +867,9 @@ class ArticleController extends Controller
             $new=$request->file('image')->store('articles','public'); $old=$article->image; $article->image=$new;
             $article->save(); if($old&&$old!==$new) Storage::disk('public')->delete($old);
         } else $article->save();
-        $article->tags()->sync($request->input('tags',[]));
+        if (Schema::hasTable('article_tag')) {
+            $article->tags()->sync($request->input('tags',[]));
+        }
         return redirect()->route('admin.articles.index')->with('success','تم تحديث المقال بنجاح');
     }
 
@@ -877,7 +884,9 @@ class ArticleController extends Controller
         }
 
         // حذف العلاقات
-        $article->tags()->detach();
+        if (Schema::hasTable('article_tag')) {
+            $article->tags()->detach();
+        }
         $article->comments()->delete();
 
         // حذف المقال
@@ -963,7 +972,9 @@ class ArticleController extends Controller
                     if ($article->image) {
                         Storage::disk('public')->delete($article->image);
                     }
-                    $article->tags()->detach();
+                    if (Schema::hasTable('article_tag')) {
+            $article->tags()->detach();
+        }
                     $article->comments()->delete();
                     $article->delete();
                 }
