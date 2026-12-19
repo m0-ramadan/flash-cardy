@@ -79,7 +79,7 @@ class ArticleController extends Controller
 
         $articles = $query->paginate(15)->withQueryString();
         $categories = ArticleCategory::active()->get();
-        $authors = User::get();
+        $authors = \App\Models\Admin::where('is_active', true)->get();
 
         // الإحصائيات
         $stats = [
@@ -101,7 +101,7 @@ class ArticleController extends Controller
     {
         $categories = ArticleCategory::active()->get();
         $tags = Tag::all();
-        $authors = User::get();
+        $authors = \App\Models\Admin::where('is_active', true)->get();
         $languages = Language::where('is_active', true)->get();
 
         return view('Admin.articles.create', compact('categories', 'tags', 'authors', 'languages'));
@@ -828,7 +828,7 @@ class ArticleController extends Controller
     {
         $categories = ArticleCategory::active()->get();
         $tags = Tag::all();
-        $authors = User::get();
+        $authors = \App\Models\Admin::where('is_active', true)->get();
         $languages = Language::where('is_active', true)->get();
 
         $editRelations = ['translations'];
