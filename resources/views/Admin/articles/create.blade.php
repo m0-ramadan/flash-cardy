@@ -298,6 +298,16 @@
             border-color: var(--primary-color);
         }
 
+        .language-content,
+        .language-seo-content {
+            display: none;
+        }
+
+        .language-content.active,
+        .language-seo-content.active {
+            display: block;
+        }
+
         /* أزرار الحفظ */
         .save-buttons {
             display: flex;
