@@ -519,55 +519,51 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title_ar' => 'required|string|max:255',
-            'content_ar' => 'required|string',
-            'excerpt_ar' => 'nullable|string|max:500',
-            'category_id' => 'required|exists:article_categories,id',
-            'author_id' => 'required|exists:users,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'image_alt' => 'nullable|string|max:255',
-            'meta_title_ar' => 'nullable|string|max:255',
-            'meta_description_ar' => 'nullable|string|max:500',
-            'meta_keywords_ar' => 'nullable|string|max:255',
-            'is_active' => 'boolean',
-            'is_featured' => 'boolean',
-            'published_at' => 'nullable|date',
-            'tags' => 'nullable|array',
-            'tags.*' => 'exists:tags,id',
-        ]);
+        $titleAr = (string) ($request->input('title.ar') ?? $request->input('title_ar') ?? '');
+        $titleEn = (string) ($request->input('title.en') ?? $request->input('title_en') ?? '');
+        $contentAr = (string) ($request->input('content.ar') ?? $request->input('content_ar') ?? '');
+        $contentEn = (string) ($request->input('content.en') ?? $request->input('content_en') ?? '');
+        $excerptAr = (string) ($request->input('excerpt.ar') ?? $request->input('excerpt_ar') ?? '');
+        $excerptEn = (string) ($request->input('excerpt.en') ?? $request->input('excerpt_en') ?? '');
 
-        // إنشاء بيانات JSON للعربية فقط
-        $articleData = [
-            'slug' => Str::slug($validated['title_ar']) . '-' . Str::random(6),
-            'title' => json_encode(['ar' => $validated['title_ar']], JSON_UNESCAPED_UNICODE),
-            'content' => json_encode(['ar' => $validated['content_ar']], JSON_UNESCAPED_UNICODE),
-            'excerpt' => json_encode(['ar' => $validated['excerpt_ar'] ?? ''], JSON_UNESCAPED_UNICODE),
-            'category_id' => $validated['category_id'],
-            'author_id' => $validated['author_id'],
-            'image_alt' => $validated['image_alt'],
-            'meta_title' => json_encode(['ar' => $validated['meta_title_ar'] ?? ''], JSON_UNESCAPED_UNICODE),
-            'meta_description' => json_encode(['ar' => $validated['meta_description_ar'] ?? ''], JSON_UNESCAPED_UNICODE),
-            'meta_keywords' => json_encode(['ar' => $validated['meta_keywords_ar'] ?? ''], JSON_UNESCAPED_UNICODE),
-            'is_active' => $request->boolean('is_active'),
-            'is_featured' => $request->boolean('is_featured'),
-            'published_at' => $validated['published_at'],
-            'status' => ($request->boolean('is_active') && !empty($validated['published_at']) && \Carbon\Carbon::parse($validated['published_at'])->lte(now())) ? 'published' : 'draft',
-            'reading_time' => $this->calculateReadingTime($validated['content_ar']),
-        ];
-
-        // رفع الصورة إذا وجدت
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('articles', 'public');
-            $articleData['image'] = $imagePath;
+        if ($titleAr === '' && $titleEn === '') {
+            return back()->withInput()->withErrors(['title_ar' => 'عنوان المقال مطلوب.']);
+        }
+        if ($contentAr === '' && $contentEn === '') {
+            return back()->withInput()->withErrors(['content_ar' => 'محتوى المقال مطلوب.']);
         }
 
-        // إنشاء المقال
+        $titleData = array_filter(['ar' => $titleAr, 'en' => $titleEn], fn($v) => $v !== '');
+        $contentData = array_filter(['ar' => $contentAr, 'en' => $contentEn], fn($v) => $v !== '');
+        $excerptData = array_filter(['ar' => $excerptAr, 'en' => $excerptEn], fn($v) => $v !== '');
+
+        $isActive = $request->boolean('is_active');
+        $isFeatured = $request->boolean('is_featured');
+        $publishedAt = $request->input('published_at') ?: ($isActive ? now() : null);
+
+        $articleData = [
+            'slug' => Str::slug($titleEn ?: $titleAr) . '-' . Str::lower(Str::random(6)),
+            'title' => $titleData,
+            'content' => $contentData,
+            'excerpt' => $excerptData,
+            'category_id' => $request->input('category_id') ?: null,
+            'author_id' => $request->input('author_id') ?: auth('admin')->id(),
+            'image_alt' => $request->input('image_alt'),
+            'is_active' => $isActive,
+            'is_featured' => $isFeatured,
+            'published_at' => $publishedAt,
+            'status' => $isActive ? 'published' : 'draft',
+            'reading_time' => $this->calculateReadingTime($contentAr ?: $contentEn),
+        ];
+
+        if ($request->hasFile('image')) {
+            $articleData['image'] = $request->file('image')->store('articles', 'public');
+        }
+
         $article = Article::create($articleData);
 
-        // إضافة التاغات
-        if ($request->has('tags')) {
-            $article->tags()->sync($request->tags);
+        if (Schema::hasTable('article_tag') && $request->has('tags')) {
+            $article->tags()->sync($request->input('tags', []));
         }
 
         return redirect()->route('admin.articles.index')
@@ -831,9 +827,9 @@ class ArticleController extends Controller
         $authors = \App\Models\Admin::where('is_active', true)->get();
         $languages = Language::where('is_active', true)->get();
 
-        $editRelations = ['translations'];
-        if (Schema::hasTable('article_tag')) $editRelations[] = 'tags';
-        $article->load($editRelations);
+        if (Schema::hasTable('article_tag')) {
+            $article->load('tags');
+        }
 
         return view('Admin.articles.edit', compact('article', 'categories', 'tags', 'authors', 'languages'));
     }
@@ -843,34 +839,66 @@ class ArticleController extends Controller
      */
     public function update(Request $request, Article $article)
     {
-        $validated=$request->validate([
-            'title'=>'required|string|max:255','content'=>'required|string','excerpt'=>'nullable|string|max:500',
-            'category_id'=>'required|exists:article_categories,id','author_id'=>'required|exists:users,id',
-            'image'=>'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048','image_alt'=>'nullable|string|max:255',
-            'meta_title'=>'nullable|string|max:255','meta_description'=>'nullable|string|max:500','meta_keywords'=>'nullable|string|max:255',
-            'is_active'=>'sometimes|boolean','is_featured'=>'sometimes|boolean','published_at'=>'nullable|date',
-            'tags'=>'nullable|array','tags.*'=>'exists:tags,id',
-        ]);
-        $article->setTranslation('title','ar',$validated['title']);
-        $article->setTranslation('content','ar',$validated['content']);
-        $article->setTranslation('excerpt','ar',$validated['excerpt']??'');
-        $article->setTranslation('meta_title','ar',$validated['meta_title']??'');
-        $article->setTranslation('meta_description','ar',$validated['meta_description']??'');
-        $article->setTranslation('meta_keywords','ar',$validated['meta_keywords']??'');
-        $article->slug=Str::slug($validated['title']).'-'.Str::lower(Str::random(6));
-        $article->category_id=$validated['category_id']; $article->author_id=$validated['author_id'];
-        $article->image_alt=$validated['image_alt']??null; $article->is_active=$request->boolean('is_active');
-        $article->is_featured=$request->boolean('is_featured'); $article->published_at=$validated['published_at']??null;
-        $article->status=($article->is_active && $article->published_at && $article->published_at->lte(now()))?'published':'draft';
-        $article->reading_time=$this->calculateReadingTime($validated['content']);
-        if($request->hasFile('image')){
-            $new=$request->file('image')->store('articles','public'); $old=$article->image; $article->image=$new;
-            $article->save(); if($old&&$old!==$new) Storage::disk('public')->delete($old);
-        } else $article->save();
-        if (Schema::hasTable('article_tag')) {
-            $article->tags()->sync($request->input('tags',[]));
+        $titleAr = (string) ($request->input('title.ar') ?? (is_string($request->input('title')) ? $request->input('title') : ''));
+        $titleEn = (string) ($request->input('title.en') ?? '');
+        $contentAr = (string) ($request->input('content.ar') ?? (is_string($request->input('content')) ? $request->input('content') : ''));
+        $contentEn = (string) ($request->input('content.en') ?? '');
+        $excerptAr = (string) ($request->input('excerpt.ar') ?? (is_string($request->input('excerpt')) ? $request->input('excerpt') : ''));
+        $excerptEn = (string) ($request->input('excerpt.en') ?? '');
+
+        if ($titleAr === '' && $titleEn === '') {
+            return back()->withInput()->withErrors(['title.ar' => 'عنوان المقال مطلوب.']);
         }
-        return redirect()->route('admin.articles.index')->with('success','تم تحديث المقال بنجاح');
+        if ($contentAr === '' && $contentEn === '') {
+            return back()->withInput()->withErrors(['content.ar' => 'محتوى المقال مطلوب.']);
+        }
+
+        if ($titleAr !== '') $article->setTranslation('title', 'ar', $titleAr);
+        if ($titleEn !== '') $article->setTranslation('title', 'en', $titleEn);
+        if ($contentAr !== '') $article->setTranslation('content', 'ar', $contentAr);
+        if ($contentEn !== '') $article->setTranslation('content', 'en', $contentEn);
+        $article->setTranslation('excerpt', 'ar', $excerptAr);
+        if ($excerptEn !== '') $article->setTranslation('excerpt', 'en', $excerptEn);
+
+        if ($request->filled('slug')) {
+            $article->slug = Str::slug($request->input('slug'));
+        }
+        if ($request->has('category_id')) {
+            $article->category_id = $request->input('category_id') ?: null;
+        }
+        if ($request->filled('author_id')) {
+            $article->author_id = $request->input('author_id');
+        }
+        if ($request->has('image_alt')) {
+            $article->image_alt = $request->input('image_alt');
+        }
+
+        $article->is_active = $request->boolean('is_active');
+        $article->is_featured = $request->boolean('is_featured');
+        if ($request->filled('status')) {
+            $article->status = $request->input('status') === 'published' ? 'published' : 'draft';
+        } else {
+            $article->status = $article->is_active ? 'published' : 'draft';
+        }
+        $article->reading_time = $this->calculateReadingTime($contentAr ?: $contentEn);
+
+        if ($request->hasFile('image')) {
+            $new = $request->file('image')->store('articles', 'public');
+            $old = $article->image;
+            $article->image = $new;
+            $article->save();
+            if ($old && $old !== $new) {
+                Storage::disk('public')->delete($old);
+            }
+        } else {
+            $article->save();
+        }
+
+        if (Schema::hasTable('article_tag')) {
+            $article->tags()->sync($request->input('tags', []));
+        }
+
+        return redirect()->route('admin.articles.index')->with('success', 'تم تحديث المقال بنجاح');
     }
 
     /**
