@@ -61,6 +61,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/change-password', [AuthController::class, 'changePassword']);
             Route::post('/logout', [AuthController::class, 'logout']);
             Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+            Route::get('/social-identities', [AuthController::class, 'socialIdentities']);
+            Route::post('/social-identities/link', [AuthController::class, 'linkSocialIdentity']);
+            Route::delete('/social-identities/{provider}', [AuthController::class, 'unlinkSocialIdentity']);
             Route::post('/deactivate', [AuthController::class, 'deactivateAccount']);
         });
 

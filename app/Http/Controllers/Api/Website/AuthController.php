@@ -177,6 +177,85 @@ class AuthController extends Controller
         }
     }
 
+    public function socialIdentities(Request $request)
+    {
+        $user = $request->user();
+        $identities = SocialIdentity::where('user_id', $user->id)
+            ->get(['provider', 'email', 'last_verified_at', 'created_at']);
+
+        return $this->success([
+            'identities' => $identities,
+            'has_google' => $identities->contains('provider', 'google') || !empty($user->google_id),
+            'has_facebook' => $identities->contains('provider', 'facebook') || !empty($user->facebook_id),
+        ], 'تم جلب الحسابات المرتبطة بنجاح');
+    }
+
+    public function linkSocialIdentity(Request $request, SocialIdentityVerifier $verifier)
+    {
+        $request->validate([
+            'provider' => 'required|in:google,facebook',
+            'access_token' => 'nullable|string',
+            'id_token' => 'nullable|string',
+            'auth_source' => 'nullable|string',
+        ]);
+
+        $user = $request->user();
+        $provider = (string) $request->input('provider');
+
+        try {
+            $identity = $verifier->verify($provider, $request->all());
+        } catch (SocialIdentityVerificationException $e) {
+            return $this->error($e->getMessage(), 422);
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            if ($e->response && $e->response->status() >= 400 && $e->response->status() < 500) {
+                return $this->error('توكن تسجيل الدخول غير صالح أو منتهي الصلاحية.', 422);
+            }
+            Log::error('Social link failed', ['provider' => $provider, 'exception' => $e]);
+            return $this->error('تعذر ربط الحساب حاليًا.', 500);
+        }
+
+        $taken = SocialIdentity::where('provider', $provider)
+            ->where('provider_user_id', $identity['provider_user_id'])
+            ->where('user_id', '!=', $user->id)
+            ->exists();
+
+        if ($taken) {
+            return $this->error('حساب ' . ucfirst($provider) . ' هذا مرتبط بالفعل بحساب آخر.', 422);
+        }
+
+        SocialIdentity::updateOrCreate(
+            ['user_id' => $user->id, 'provider' => $provider],
+            [
+                'provider_user_id' => $identity['provider_user_id'],
+                'email' => $identity['email'] ?? null,
+                'metadata' => $identity['metadata'] ?? [],
+                'last_verified_at' => now(),
+            ]
+        );
+
+        $legacyColumn = $provider . '_id';
+        $user->{$legacyColumn} = $identity['provider_user_id'];
+        $user->save();
+
+        return $this->success(null, 'تم ربط حساب ' . ucfirst($provider) . ' بنجاح.');
+    }
+
+    public function unlinkSocialIdentity(Request $request, string $provider)
+    {
+        if (!in_array($provider, ['google', 'facebook'], true)) {
+            return $this->error('مزود غير مدعوم.', 422);
+        }
+
+        $user = $request->user();
+        SocialIdentity::where('user_id', $user->id)->where('provider', $provider)->delete();
+
+        $legacyColumn = $provider . '_id';
+        $user->{$legacyColumn} = null;
+        $user->save();
+
+        return $this->success(null, 'تم فك ارتباط حساب ' . ucfirst($provider) . ' بنجاح.');
+    }
+
     public function logout(Request $request)
     {
         $request->user()?->currentAccessToken()?->delete();
