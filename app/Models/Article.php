@@ -119,20 +119,45 @@ class Article extends Model
     {
         $lang = $lang ?? app()->getLocale();
         $data = $this->attributes[$field] ?? null;
-        
-        if ($data) {
-            $decoded = json_decode($data, true);
-            return $decoded[$lang] ?? $decoded['ar'] ?? null;
+        if ($data === null || $data === '') {
+            return null;
         }
-        
-        return null;
+
+        $decoded = $data;
+        $depth = 0;
+        while (is_string($decoded) && $depth < 3) {
+            $next = json_decode($decoded, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                break;
+            }
+            $decoded = $next;
+            $depth++;
+        }
+
+        if (is_array($decoded)) {
+            return $decoded[$lang] ?? $decoded['ar'] ?? $decoded['en'] ?? (reset($decoded) ?: null);
+        }
+
+        return is_string($decoded) ? $decoded : null;
     }
 
     // دالة لتعيين ترجمة
     public function setTranslation($field, $lang, $value)
     {
-        $data = $this->attributes[$field] ?? '{}';
-        $decoded = json_decode($data, true) ?? [];
+        $data = $this->attributes[$field] ?? null;
+        $decoded = $data;
+        $depth = 0;
+        while (is_string($decoded) && $depth < 3) {
+            $next = json_decode($decoded, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                break;
+            }
+            $decoded = $next;
+            $depth++;
+        }
+        if (!is_array($decoded)) {
+            $decoded = [];
+        }
         $decoded[$lang] = $value;
         $this->attributes[$field] = json_encode($decoded, JSON_UNESCAPED_UNICODE);
     }
@@ -141,7 +166,18 @@ class Article extends Model
     public function getAllTranslations($field)
     {
         $data = $this->attributes[$field] ?? null;
-        return $data ? json_decode($data, true) : [];
+        if (!$data) return [];
+        $decoded = $data;
+        $depth = 0;
+        while (is_string($decoded) && $depth < 3) {
+            $next = json_decode($decoded, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                break;
+            }
+            $decoded = $next;
+            $depth++;
+        }
+        return is_array($decoded) ? $decoded : [];
     }
 
     // العلاقة مع التصنيف
