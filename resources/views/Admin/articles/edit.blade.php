@@ -37,6 +37,12 @@
         $excerptEn = is_array($article->excerpt) ? ($article->excerpt['en'] ?? '') : (string) $article->getTranslation('excerpt', 'en', false);
         $contentAr = is_array($article->content) ? ($article->content['ar'] ?? '') : (string) $article->getTranslation('content', 'ar', false);
         $contentEn = is_array($article->content) ? ($article->content['en'] ?? '') : (string) $article->getTranslation('content', 'en', false);
+        $metaTitleAr = is_array($article->meta_title) ? ($article->meta_title['ar'] ?? '') : (string) $article->getTranslation('meta_title', 'ar', false);
+        $metaTitleEn = is_array($article->meta_title) ? ($article->meta_title['en'] ?? '') : (string) $article->getTranslation('meta_title', 'en', false);
+        $metaDescAr = is_array($article->meta_description) ? ($article->meta_description['ar'] ?? '') : (string) $article->getTranslation('meta_description', 'ar', false);
+        $metaDescEn = is_array($article->meta_description) ? ($article->meta_description['en'] ?? '') : (string) $article->getTranslation('meta_description', 'en', false);
+        $metaKeyAr = is_array($article->meta_keywords) ? ($article->meta_keywords['ar'] ?? '') : (string) $article->getTranslation('meta_keywords', 'ar', false);
+        $metaKeyEn = is_array($article->meta_keywords) ? ($article->meta_keywords['en'] ?? '') : (string) $article->getTranslation('meta_keywords', 'en', false);
     @endphp
 
     <form action="{{ route('admin.articles.update', $article->id) }}" method="POST" enctype="multipart/form-data">
@@ -78,6 +84,40 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="card mb-4">
+                    <div class="card-header border-bottom">
+                        <h5 class="card-title mb-0"><i class="ti ti-seo me-1"></i> إعدادات SEO</h5>
+                    </div>
+                    <div class="card-body pt-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">عنوان البحث (عربي)</label>
+                                <input type="text" name="meta_title[ar]" class="form-control" value="{{ old('meta_title.ar', $metaTitleAr) }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Meta Title (English)</label>
+                                <input type="text" name="meta_title[en]" class="form-control" dir="ltr" value="{{ old('meta_title.en', $metaTitleEn) }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">وصف البحث (عربي)</label>
+                                <textarea name="meta_description[ar]" class="form-control" rows="3">{{ old('meta_description.ar', $metaDescAr) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Meta Description (English)</label>
+                                <textarea name="meta_description[en]" class="form-control" rows="3" dir="ltr">{{ old('meta_description.en', $metaDescEn) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">الكلمات المفتاحية (عربي)</label>
+                                <input type="text" name="meta_keywords[ar]" class="form-control" value="{{ old('meta_keywords.ar', $metaKeyAr) }}" placeholder="بطاقات رقمية، شحن ألعاب">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Keywords (English)</label>
+                                <input type="text" name="meta_keywords[en]" class="form-control" dir="ltr" value="{{ old('meta_keywords.en', $metaKeyEn) }}" placeholder="digital cards, gaming topup">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="col-lg-4">
@@ -109,6 +149,12 @@
                                 <option value="published" @selected(old('status', $article->status) === 'published')>منشور</option>
                                 <option value="draft" @selected(old('status', $article->status) === 'draft')>مسودة</option>
                             </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">تاريخ النشر</label>
+                            <input type="datetime-local" name="published_at" class="form-control"
+                                value="{{ old('published_at', $article->published_at ? $article->published_at->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i')) }}">
                         </div>
 
                         <div class="mb-3">

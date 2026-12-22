@@ -550,7 +550,7 @@
                             </div>
                         </div>
 
-                        <form id="articleForm" action="{{ route('admin.articles.store-with-ai') }}" method="POST"
+                        <form id="articleForm" action="{{ route('admin.articles.store') }}" method="POST"
                             enctype="multipart/form-data">
                             @csrf
 

@@ -541,11 +541,21 @@ class ArticleController extends Controller
         $isFeatured = $request->boolean('is_featured');
         $publishedAt = $request->input('published_at') ?: ($isActive ? now() : null);
 
+        $metaTitleAr = (string) ($request->input('meta_title.ar') ?? $request->input('meta_title_ar') ?? '');
+        $metaTitleEn = (string) ($request->input('meta_title.en') ?? $request->input('meta_title_en') ?? '');
+        $metaDescAr = (string) ($request->input('meta_description.ar') ?? $request->input('meta_description_ar') ?? '');
+        $metaDescEn = (string) ($request->input('meta_description.en') ?? $request->input('meta_description_en') ?? '');
+        $metaKeyAr = (string) ($request->input('meta_keywords.ar') ?? $request->input('meta_keywords_ar') ?? '');
+        $metaKeyEn = (string) ($request->input('meta_keywords.en') ?? $request->input('meta_keywords_en') ?? '');
+
         $articleData = [
             'slug' => Str::slug($titleEn ?: $titleAr) . '-' . Str::lower(Str::random(6)),
             'title' => $titleData,
             'content' => $contentData,
             'excerpt' => $excerptData,
+            'meta_title' => array_filter(['ar' => $metaTitleAr, 'en' => $metaTitleEn], fn($v) => $v !== ''),
+            'meta_description' => array_filter(['ar' => $metaDescAr, 'en' => $metaDescEn], fn($v) => $v !== ''),
+            'meta_keywords' => array_filter(['ar' => $metaKeyAr, 'en' => $metaKeyEn], fn($v) => $v !== ''),
             'category_id' => $request->input('category_id') ?: null,
             'author_id' => $request->input('author_id') ?: auth('admin')->id(),
             'image_alt' => $request->input('image_alt'),
@@ -875,10 +885,28 @@ class ArticleController extends Controller
 
         $article->is_active = $request->boolean('is_active');
         $article->is_featured = $request->boolean('is_featured');
+        if ($request->filled('published_at')) {
+            $article->published_at = $request->input('published_at');
+        } elseif ($article->is_active && !$article->published_at) {
+            $article->published_at = now();
+        }
         if ($request->filled('status')) {
             $article->status = $request->input('status') === 'published' ? 'published' : 'draft';
         } else {
             $article->status = $article->is_active ? 'published' : 'draft';
+        }
+
+        if ($request->has('meta_title')) {
+            $article->setTranslation('meta_title', 'ar', (string) $request->input('meta_title.ar', ''));
+            $article->setTranslation('meta_title', 'en', (string) $request->input('meta_title.en', ''));
+        }
+        if ($request->has('meta_description')) {
+            $article->setTranslation('meta_description', 'ar', (string) $request->input('meta_description.ar', ''));
+            $article->setTranslation('meta_description', 'en', (string) $request->input('meta_description.en', ''));
+        }
+        if ($request->has('meta_keywords')) {
+            $article->setTranslation('meta_keywords', 'ar', (string) $request->input('meta_keywords.ar', ''));
+            $article->setTranslation('meta_keywords', 'en', (string) $request->input('meta_keywords.en', ''));
         }
         $article->reading_time = $this->calculateReadingTime($contentAr ?: $contentEn);
 

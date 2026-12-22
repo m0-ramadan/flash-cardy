@@ -47,8 +47,20 @@ class ProductResource extends JsonResource
             'tax_amount'        => $this->tax_amount ?? 0,
 
             // ================== Policies ==================
-            'instructions'      => $this->getTranslation('instructions', $locale) ?: null,
-            'terms'             => $this->getTranslation('terms', $locale) ?: null,
+            'instructions'      => (function () use ($locale) {
+                $raw = $this->instructions;
+                if (is_array($raw)) {
+                    return ($raw[$locale] ?? $raw['ar'] ?? $raw['en'] ?? null) ?: null;
+                }
+                return is_string($raw) && $raw !== '' ? $raw : null;
+            })(),
+            'terms'             => (function () use ($locale) {
+                $raw = $this->terms;
+                if (is_array($raw)) {
+                    return ($raw[$locale] ?? $raw['ar'] ?? $raw['en'] ?? null) ?: null;
+                }
+                return is_string($raw) && $raw !== '' ? $raw : null;
+            })(),
 
             // ================== Ads ==================
             'text_ads'          => ProductTextAdResource::collection($this->adsText),
