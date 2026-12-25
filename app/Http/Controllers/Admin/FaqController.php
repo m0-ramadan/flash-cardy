@@ -15,7 +15,7 @@ class FaqController extends Controller
 
     
     public function index(){
-        $faqs=Faq::orderBy('item_order')->get();
+        $faqs=Faq::orderBy('id')->get();
         return view('Admin.faq.index',compact('faqs'));
     }
 
@@ -32,6 +32,10 @@ class FaqController extends Controller
            ]);
            toastr::success('success','sucessfully added');
            return redirect()->route('admin.faq.index');
+    }
+
+    public function show($id){
+        return redirect()->route('admin.faq.edit', $id);
     }
 
     public function edit($id){

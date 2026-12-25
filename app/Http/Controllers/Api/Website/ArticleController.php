@@ -24,7 +24,9 @@ class ArticleController extends Controller
             });
         }
         if ($request->filled('category_id')) $query->where('category_id', $request->integer('category_id'));
-        if ($request->filled('tag')) $query->whereHas('tags', fn ($q) => $q->where('slug', $request->tag));
+        if ($request->filled('tag') && \Illuminate\Support\Facades\Schema::hasTable('article_tag')) {
+            $query->whereHas('tags', fn ($q) => $q->where('slug', $request->tag));
+        }
         if ($request->boolean('featured')) $query->featured();
 
         $articles = $query->paginate(min(max((int) $request->input('per_page', 12), 1), 100))->withQueryString();
@@ -36,7 +38,11 @@ class ArticleController extends Controller
 
     public function show($slug)
     {
-        $article = Article::with(['category', 'author', 'tags'])
+        $relations = ['category', 'author'];
+        if (\Illuminate\Support\Facades\Schema::hasTable('article_tag')) {
+            $relations[] = 'tags';
+        }
+        $article = Article::with($relations)
             ->where('slug', $slug)->active()->published()->firstOrFail();
         $article->incrementViews();
         $article->refresh();

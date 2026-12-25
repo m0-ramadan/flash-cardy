@@ -871,7 +871,10 @@ class ArticleController extends Controller
         if ($excerptEn !== '') $article->setTranslation('excerpt', 'en', $excerptEn);
 
         if ($request->filled('slug')) {
-            $article->slug = Str::slug($request->input('slug'));
+            $rawSlug = trim((string) $request->input('slug'));
+            if ($rawSlug !== $article->slug) {
+                $article->slug = Str::slug($rawSlug);
+            }
         }
         if ($request->has('category_id')) {
             $article->category_id = $request->input('category_id') ?: null;

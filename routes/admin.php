@@ -81,6 +81,15 @@ Route::prefix('admin')->as('admin.')->middleware(['auth:admin', 'admin.active', 
         'faqs' => FaqController::class,
     ]);
 
+    Route::prefix('faq')->name('faq.')->group(function () {
+        Route::get('/', [FaqController::class, 'index'])->name('index');
+        Route::get('/create', [FaqController::class, 'create'])->name('create');
+        Route::post('/store', [FaqController::class, 'store'])->name('store');
+        Route::get('/edit/{id}', [FaqController::class, 'edit'])->name('edit');
+        Route::match(['post', 'put', 'patch'], '/update', [FaqController::class, 'update'])->name('update');
+        Route::delete('/destroy/{id}', [FaqController::class, 'destroy'])->name('destroy');
+    });
+
     Route::prefix('admins/')->name('admins.')->group(function () {
         Route::post('check-email', [AdminController::class, 'checkEmail'])->name('check-email');
         Route::post('{admin}/toggle-status', [AdminController::class, 'toggleStatus'])->name('toggle-status');

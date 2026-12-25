@@ -30,7 +30,7 @@ class ProductResource extends JsonResource
             // ================== Basic Info ==================
             'id'                => $this->id,
             'name'              => $this->getTranslation('name', $locale),
-            'slug'              => $this->slug ?? Str::slug($this->getTranslation('name', 'en')),
+            'slug'              => ($this->slug ?: Str::slug($this->getTranslation('name', 'en'))) . '-' . $this->id,
             'description'       => $this->getTranslation('description', $locale),
             'price'             => $convertedPrice . $currencyInfo['code'],
             'price_text'        => $formattedPrice,
